@@ -122,15 +122,17 @@ end $$;
 revoke all on function public.vivant_add_order(jsonb) from public, anon, authenticated;
 
 -- ---- Accès de la comptable au CA jour par jour (page compta.html, lien privé) ----
--- Un seul lien à la fois, créé, renouvelé ou coupé par Vincent depuis Réglages ; personne d'autre ne lit ni n'écrit cette table.
+-- Un seul lien à la fois ; la table ne garde que l'empreinte du jeton. Personne d'autre ne lit ni n'écrit cette table.
 create table if not exists public.compta(id int primary key default 1 check (id=1), token text not null, created_at timestamptz not null default now());
 alter table public.compta enable row level security;
 drop policy if exists own on public.compta;
 create policy own on public.compta for all to authenticated using (auth.uid()=public.vivant_owner()) with check (auth.uid()=public.vivant_owner());
+-- Lien actuel de Ludivine (30/11/2026) : seule l'empreinte SHA-256 du jeton est ici ; changer cette empreinte coupe l'ancien lien.
+insert into public.compta(id,token) values(1,'a16737d7935542438bd6237b30ecdae69e2a47fabe845513081df94acb6fc2e4') on conflict(id) do update set token=excluded.token, created_at=case when public.compta.token=excluded.token then public.compta.created_at else now() end;
 
 -- Lecture seule pour le lien : seulement carte, espèces et jours fermés de la caisse (ni l'autre caisse, ni le Z, ni rien d'autre de l'appli)
 create or replace function public.ca_compta(p_token text) returns jsonb language sql stable security definer set search_path=public as $$
-  select case when length(coalesce(p_token,''))>=32 and exists(select 1 from public.compta c where c.id=1 and c.token=p_token) then
+  select case when length(coalesce(p_token,''))>=32 and exists(select 1 from public.compta c where c.id=1 and c.token=encode(sha256(convert_to(p_token,'UTF8')),'hex')) then
     (select jsonb_build_object('updated_at',s.updated_at,'tva',coalesce(s.data->'params'->'tva','0.055'::jsonb),
       'ca',coalesce((select jsonb_object_agg(k,jsonb_strip_nulls(jsonb_build_object('cb',v->'cb','esp',v->'esp','closed',v->'closed')))
         from jsonb_each(coalesce(s.data->'ca','{}'::jsonb)) e(k,v) where jsonb_typeof(v)='object' and k ~ '^\d{4}-\d{2}-\d{2}$'),'{}'::jsonb))
