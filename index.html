@@ -1380,10 +1380,10 @@ const fcU=k=>k==="lw"?["","%"]:k==="wk"||k==="hl"||k==="win"||k==="shr"?["","sem
 const fcSl=(k,lab,v,min,max,st,txt,mod)=>`<div class="fcs${mod?" mod":""}"><label for="fcn_${k}">${lab}<span class="fcnb">${fcU(k)[0]}<input id="fcn_${k}" class="fcnum" type="text" inputmode="decimal" autocomplete="off" data-fcn="${k}" value="${fcNum(k,v)}">${fcU(k)[1]}</span></label><input id="fcs_${k}" type="range" data-fcs="${k}" min="${min}" max="${max}" step="${st}" value="${v}"></div>`;
 const fcF2=x=>x.toFixed(2).replace(".",",");
 function fcSetHTML(){const P=fcP(),t=iso(new Date()),I=wdIdx(t),E=fcLearn(t),D=P.d||{},V=P.v||{};
-  const lw=Math.round((P.lw??.5)*100),wk=P.wk??6,hl=P.hl??1.5,ch=Math.round((1-(P.ch??FC_HOT))*100);
-  return `<div class="fcset" id="fcSet"><div class="fcg">Semaine dernière</div>
-    ${fcSl("lw","Même jour, semaine dernière",lw,0,100,10,lw+" %",P.lw!=null)}
-    ${fcSl("win","Chercher ce jour jusqu'à",P.win??3,1,4,1,"",P.win!=null)}
+  const lw=Math.round((P.lw??.3)*100),wk=P.wk??6,hl=P.hl??1.5,ch=Math.round((1-(P.ch??FC_HOT))*100);
+  return `<div class="fcset" id="fcSet"><div class="fcg">Même jour</div>
+    ${fcSl("win","Lisser sur",P.win??4,1,8,1,"",P.win!=null)}
+    ${fcSl("lw","Poids de l'écart",lw,0,100,10,lw+" %",P.lw!=null)}
     <div class="fcg">Niveau</div>
     ${fcSl("wk","Semaines regardées",wk,2,12,1,wk+" sem.",P.wk!=null)}
     ${fcSl("hl","Poids divisé par 2 tous les",hl,.5,4,.5,String(hl).replace(".",",")+" sem.",P.hl!=null)}
@@ -1412,7 +1412,7 @@ const fcPc=x=>(x>=0?"+":"−")+Math.abs(Math.round(x*100))+" %";
 function fcTopHTML(){const nx=fcNext();if(!nx.includes(fcSel))fcSel=nx[0];const t=iso(new Date()),d=fcSel;
   let h=`<div class="fcdays">${nx.map(x=>{const q=fcDay(x);return `<button class="${x===d?"on":""}" data-fcday="${x}"><small>${fcDl(x)}</small><b>${q?eur0(q.p):"—"}</b></button>`;}).join("")}</div>`;
   const q0=d&&fcDay0(d,t),c=d&&fcCorr(wdOf(d),t),q=d&&fcDay(d);
-  if(q0&&q){const tm=[[eur0(q0.L).replace(" €",""),"niveau"],[fcF2(q0.W),DAYNAMES[wdOf(d)]],...q0.f.filter(x=>x[0]!=="tendance").map(x=>[fcF2(x[1]),fcLbl(x[0])]),[fcF2(c.k),"sem. dernière"]];
+  if(q0&&q){const tm=[[eur0(q0.L).replace(" €",""),"niveau"],[fcF2(q0.W),DAYNAMES[wdOf(d)]],...q0.f.filter(x=>x[0]!=="tendance").map(x=>[fcF2(x[1]),fcLbl(x[0])]),[fcF2(c.k),"même jour"]];
     h+=`<div class="fcterms">${tm.map(([v,l])=>`<div class="fct"><b>${v}</b><small>${l}</small></div>`).join('<span>×</span>')}<span>=</span><div class="fct res"><b>${eur0(q.p)}</b><small>prévu</small></div></div>`;}
   const all=fcBT("2026-06-01"),l40=all.slice(-40),sep=all.filter(r=>r.d>="2026-09-01"),m1=all.filter(r=>r.d>=t.slice(0,8)+"01");
   h+=`<div class="fckpis">${[["40 derniers jours",l40],["Depuis septembre",sep],["Ce mois-ci",m1]].map(([l,a])=>`<div><small>${l}</small><b>±${(fcMape(a)*100).toFixed(1).replace(".",",")} %</b><em>biais ${fcBias(a)>=0?"+":"−"}${Math.abs(Math.round(fcBias(a)))} €/j</em></div>`).join("")}</div>`;
@@ -1427,7 +1427,7 @@ function fcChart(rows){const W=640,H=200,pl=38,pr=8,pt=10,pb=24;if(rows.length<2
   return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Caisse réelle et prévision">${g}</svg>`;}
 function fcDetHTML(){const t=iso(new Date()),P=fcP(),nx=fcNext(),I=wdIdx(t),all=fcBT("2026-06-01"),sep=all.filter(r=>r.d>="2026-09-01"),from8=addDays(tuesdayOf(parse(t)),-49),r8=all.filter(r=>r.d>=from8);
   const tb=(hd,rows)=>`<div class="fctbl"><table><tr>${hd.map(x=>`<th>${x}</th>`).join("")}</tr>${rows.join("")}</table></div>`;
-  let h=`<div class="fccard"><b>Semaine prochaine, facteur par facteur</b>${tb(["Jour","Niveau","× jour","× autres","× sem. dern.","Prévu"],nx.map(d=>{const q0=fcDay0(d,t),c=fcCorr(wdOf(d),t),q=fcDay(d);if(!q0||!q)return "";const o=q0.f.filter(x=>x[0]!=="tendance").reduce((a,x)=>a*x[1],1);return `<tr><td>${fcDl(d)}</td><td>${eur0(q0.L)}</td><td>${fcF2(q0.W)}</td><td>${fcF2(o)}</td><td>${fcF2(c.k)}</td><td><b>${eur0(q.p)}</b></td></tr>`;}))}</div>`;
+  let h=`<div class="fccard"><b>Semaine prochaine, facteur par facteur</b>${tb(["Jour","Niveau","× jour","× autres","× même jour","Prévu"],nx.map(d=>{const q0=fcDay0(d,t),c=fcCorr(wdOf(d),t),q=fcDay(d);if(!q0||!q)return "";const o=q0.f.filter(x=>x[0]!=="tendance").reduce((a,x)=>a*x[1],1);return `<tr><td>${fcDl(d)}</td><td>${eur0(q0.L)}</td><td>${fcF2(q0.W)}</td><td>${fcF2(o)}</td><td>${fcF2(c.k)}</td><td><b>${eur0(q.p)}</b></td></tr>`;}))}</div>`;
   h+=`<div class="fccard"><b>Réel et prévu, 8 dernières semaines</b><div class="fcleg"><span><i style="background:var(--ink)"></i>caisse</span><span><i style="background:var(--tint)"></i>prévu la veille</span></div><div class="fcchart">${fcChart(r8)}</div></div>`;
   h+=`<div class="fccard"><b>Écart par jour depuis septembre</b>${tb(["Jour","Jours","Écart","Biais","Ce mois réel","Ce mois prévu"],SDAYS.map(w=>{const a=sep.filter(r=>wdOf(r.d)===w&&r.n),b=a.filter(r=>r.d>=t.slice(0,8)+"01");if(!a.length)return "";const bi=fcBias(a);return `<tr><td>${DAYNAMES[w]}</td><td>${a.length}</td><td>±${Math.round(fcMape(a)*100)} %</td><td class="${Math.abs(bi)<10?"":bi>0?"fcneg":"fcpos"}">${bi>=0?"+":"−"}${Math.abs(Math.round(bi))} €</td><td>${b.map(r=>Math.round(r.v)).join(", ")||"—"}</td><td>${b.map(r=>Math.round(r.p)).join(", ")||"—"}</td></tr>`;}))}<small class="d">Biais : prévu − réel. Positif = je prévois trop.</small></div>`;
   // niveau
@@ -1439,7 +1439,7 @@ function fcDetHTML(){const t=iso(new Date()),P=fcP(),nx=fcNext(),I=wdIdx(t),all=
   const wr=[];for(let w=tuesdayOf(parse(t)),g=0;g<52&&wr.length<10;w=addDays(w,-7),g++){const ds=[0,1,2,3,4].map(i=>addDays(w,i)).filter(d=>d<t&&isNorm(d)).map(d=>[d,fcObs(d)]).filter(x=>x[1]!=null);if(ds.length<3)continue;const m=ds.reduce((a,x)=>a+x[1],0)/ds.length,o={};ds.forEach(([d,v])=>o[wdOf(d)]=v/m);wr.push([w,o,Math.pow(.5,(parse(t)-parse(w))/864e5/(P.whl??FC_WHL))]);}
   h+=`<div class="fccard"><b>Détail du poids du jour</b><small class="d">Chaque jour ÷ moyenne de sa semaine.</small>${tb(["Semaine",...SDAYS,"Poids"],[...wr.map(([w,o,k])=>`<tr><td>${dshort(w)}</td>${SDAYS.map(x=>`<td>${o[x]!=null?fcF2(o[x]):"—"}</td>`).join("")}<td>${fcF2(k)}</td></tr>`),`<tr class="fctot"><td>Calcul</td>${SDAYS.map(x=>`<td>${fcF2((P.d||{})[x]??I[x])}</td>`).join("")}<td></td></tr>`])}</div>`;
   // semaine dernière
-  h+=`<div class="fccard"><b>Détail « semaine dernière »</b>${tb(["Pour","Jour repris","Réel","Prévu alors","Écart","Facteur"],nx.map(d=>{const c=fcCorr(wdOf(d),t);return c.x?`<tr><td>${fcDl(d)}</td><td>${fcDl(c.x)}</td><td>${eur0(c.v)}</td><td>${eur0(c.q)}</td><td>${fcPc(c.v/c.q-1)}</td><td><b>${fcF2(c.k)}</b></td></tr>`:`<tr><td>${fcDl(d)}</td><td colspan="5">aucun jour normal</td></tr>`;}))}</div>`;
+  h+=`<div class="fccard"><b>Détail « même jour »</b>${tb(["Pour","Jours repris","Écarts","Moyenne","Facteur"],nx.map(d=>{const c=fcCorr(wdOf(d),t);return c.a?`<tr><td>${fcDl(d)}</td><td>${c.a.map(o=>fcDl(o[0])).join(", ")}</td><td>${c.a.map(o=>fcPc(o[1]/o[2]-1)).join(", ")}</td><td>${fcPc(c.r-1)}</td><td><b>${fcF2(c.k)}</b></td></tr>`:`<tr><td>${fcDl(d)}</td><td colspan="4">aucun jour normal</td></tr>`;}))}</div>`;
   // jour par jour
   h+=`<div class="fccard"><b>Jour par jour, 8 dernières semaines</b>${tb(["Jour","Réel","Prévu","Écart",""],r8.slice().reverse().map(r=>`<tr><td>${fcDl(r.d)}/${parse(r.d).getMonth()+1}</td><td>${eur0(r.v)}</td><td>${eur0(r.p)}</td><td class="${Math.abs(r.p/r.v-1)<.05?"":r.p>r.v?"fcneg":"fcpos"}">${fcPc(r.p/r.v-1)}</td><td class="d">${r.n?"":holKey(r.d)?fcLbl(holKey(r.d)):"hors norme"}</td></tr>`))}</div>`;
   // canicule
@@ -1758,7 +1758,8 @@ const fcObs0=d=>{if(!wdOf(d)||isClosed(d))return null;const e=caOf(d),v=caFull(e
 let fcMemo2={};
 // Réglages de la prévision (Réglages › Prévision) : lw semaine dernière, wk semaines, hl demi-vie, d poids des jours, v vacances, ch chaleur
 // Réglages choisis par Vincent dans le simulateur le 21/11/2026, posés une seule fois (fcMig)
-const fcP=()=>{if(!params.fcMig){params.fcMig=1;const o=params.fc||{};params.fc={lw:.8,hl:2,...o,d:{Mar:1.06,...(o.d||{})},v:{Hiver:.8,...(o.v||{})}};setTimeout(()=>{try{save();}catch(e){}},0);}return params.fc||{};};
+const fcP=()=>{if(!params.fcMig){params.fcMig=1;const o=params.fc||{};params.fc={lw:.8,hl:2,...o,d:{Mar:1.06,...(o.d||{})},v:{Hiver:.8,...(o.v||{})}};setTimeout(()=>{try{save();}catch(e){}},0);}
+  if((params.fcMig||0)<2){params.fcMig=2;params.fc={...(params.fc||{}),lw:.3,win:4};setTimeout(()=>{try{save();}catch(e){}},0);}return params.fc||{};};
 const fcM=(k,fn)=>k in fcMemo2?fcMemo2[k]:(fcMemo2[k]=fn());
 const fcDays=(a,z)=>{const o=[];for(let d=a;d<z;d=addDays(d,1))o.push(d);return o;};
 const isNorm=d=>!holKey(d)&&!isExc(d)&&d.slice(5)!=="11-11";
@@ -1793,8 +1794,9 @@ function fcDay0(d,cut){return fcM("p"+d+"|"+cut,()=>{
   const a=fcLevel(addDays(cut,-364),28,29),b=fcLevel(addDays(d,-364),28,29);if(a&&b&&Math.abs(b/a-1)>.01)f.push(["N-1",1+(b/a-1)*.5]);
   f.forEach(x=>{if(x[0]!=="tendance")p*=x[1];});
   return {p,f,L,W};});}
-// Semaine dernière : écart réel/prévu du même jour (le plus récent jour normal, 3 semaines au plus), pris à moitié par défaut (réglable)
-const fcCorr=(w,cut)=>fcM("k"+w+cut,()=>{for(let x=addDays(cut,-1);x>=addDays(cut,-7*(fcP().win??3));x=addDays(x,-1)){if(wdOf(x)!==w||!isNorm(x))continue;const v=fcObs(x),q=fcDay0(x,x);if(v!=null&&q)return {k:Math.pow(v/q.p,fcP().lw??.5),x,v,q:q.p};}return {k:1};});
+// Même jour, lissé : moyenne des écarts réel/prévu des derniers mêmes jours normaux (4 par défaut, réglable), pris à 30 % (réglable) ; une mauvaise semaine seule pèse peu
+const fcCorr=(w,cut)=>fcM("k"+w+cut,()=>{const P=fcP(),n=P.win??4,a=[];for(let x=addDays(cut,-1);x>=addDays(cut,-7*(n+2))&&a.length<n;x=addDays(x,-1)){if(wdOf(x)!==w||!isNorm(x))continue;const v=fcObs(x),q=fcDay0(x,x);if(v!=null&&q)a.push([x,v,q.p]);}
+  if(!a.length)return {k:1};const r=Math.exp(a.reduce((s,o)=>s+Math.log(o[1]/o[2]),0)/a.length);return {k:Math.pow(r,P.lw??.3),r,a,x:a[0][0]};});
 function fcDay(d,cut){cut=cut||(d<iso(new Date())?d:iso(new Date()));return fcM("q"+d+"|"+cut,()=>{const q=fcDay0(d,cut);if(!q)return null;
   const k=fcCorr(wdOf(d),cut).k,f=[...q.f];if(k!==1)f.push([DAYNAMES[wdOf(d)],k]);return {p:q.p*k,f:f.filter(x=>Math.abs(x[1]-1)>=.02)};});}
 // Précision : prévisions faites la veille sur les 40 derniers jours ouverts ; écart moyen et fourchette (≈ 2 jours sur 3 dedans)
