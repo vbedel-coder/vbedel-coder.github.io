@@ -493,10 +493,10 @@ const R = {
     {n:"Levure",q:0.0023},{n:"Beurre",q:0.0305},
     {g:"Tangzhong",prep:"tangzhong",q:0.0376}]},
   brioche:{name:"Brioche",unit:"brioche",split:2,days:["Ven","Sam"],items:[
-    {n:"Farine froment T65",q:0.2613,k:"farine",f:"Froment T65"},
-    {n:"Œuf",q:0.1306},{n:"Sucre",q:0.0784},{n:"Sel",q:0.0052},
-    {n:"Levain",q:0.0522,k:"levain",l:"Froment"},
-    {n:"Levure",q:0.0078},{n:"Beurre",q:0.1045}]},
+    {n:"Farine froment T65",q:0.245,k:"farine",f:"Froment T65"},
+    {n:"Œuf",q:0.1224},{n:"Sucre",q:0.0735},{n:"Sel",q:0.0049},
+    {n:"Levain",q:0.0489,k:"levain",l:"Froment"},
+    {n:"Levure",q:0.0073},{n:"Beurre",q:0.098}]},
   // Brioche pépites : pâte de la brioche prélevée avant le beurre, beurre −30 %, eau de bassinage, 90 g de pépites en fin de pétrissage (2 × 322 g, 25 €/kg, coef. ≈ ×4)
   brioPep:{name:"Brioche pépites",unit:"brioche",split:2,days:["Ven","Sam"],items:[
     {g:"Pâte à brioche",prep:"pateBrioche",q:0.484},
@@ -601,7 +601,7 @@ const LV={"Froment":{f:.55,flour:"Froment (levain)"},"Seigle":{f:.48,flour:"Seig
 // Commande type pro = colonnes Pro du cadencier, en pains (focaccia en kg).
 const PANZA_TYPE={Mar:{graine:1},Mer:{focaccia:1.25},Jeu:{graine:1}};
 // Poids d'un pain (onglet Cadencier, colonne poids) : poids livré proposé par défaut
-const W={canele:.044,campagne:1,campagneGraines:1,epeautre:12/14,riz:.9,seigle:1,meteil:1,chataigne:1,rugbrod:.9,khorasan:1,blesAnciens:1,fss:1,froment:1,graine:1,focaccia:1,mie:.4167,brioche:.6,brioPep:.6};
+const W={canele:.044,campagne:1,campagneGraines:1,epeautre:12/14,riz:.9,seigle:1,meteil:1,chataigne:1,rugbrod:.9,khorasan:1,blesAnciens:1,fss:1,froment:1,graine:1,focaccia:1,mie:.4167,brioche:.5625,brioPep:.6};
 // Dates : semaine = mardi → samedi
 const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
 const parse=s=>{const [y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d);};
@@ -939,7 +939,7 @@ function batchPlan(id){const size=batchSize(id);let stock=0;const out={};
 const loss=()=>params.loss??0.149; // 1,175 kg de pâte = 1 kg cuit
 const doughW=id=>flat(itemsOf(id)).reduce((s,i)=>s+i.q,0);
 // Poids vendu d'un pain (vente au poids) = pâton × (1 − perte au four), sauf valeur saisie à la main. Canelé et focaccia : à part.
-// Poids vendu = poids en caisse (pain 1,175 kg de pâte → 1 kg ; petit épeautre 950 g → 12 € à 14 €/kg, soit ≈ 857 g ; pain de mie 2 × 250 g de pâte → 2 × ≈ 208 g ; brioche 2 × 320 → 2 × 300 g, 20 €/kg = 6 € la demi)
+// Poids vendu = poids en caisse (pain 1,175 kg de pâte → 1 kg ; petit épeautre 950 g → 12 € à 14 €/kg, soit ≈ 857 g ; pain de mie 2 × 250 g de pâte → 2 × ≈ 208 g ; brioche 2 × 300 g de pâte (depuis le 05/12/2026, avant 2 × 320) → 2 × ≈ 281 g, 20 €/kg ≈ 5,63 € la demi)
 const WAUTO=id=>W[id];
 const Wv=id=>{id=bid(id);return ((params.w||{})[id])??WAUTO(id);};
 const lvF=k=>((params.lv||{})[k])??(LV[k]?LV[k].f:null);
