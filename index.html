@@ -1290,7 +1290,7 @@ function renderProd(){
     const all=[...new Set([...dlist(),...pIds(),...Object.keys(R)])].sort(byDay);let k=0;
     dorder={...dorder,d:{...(dorder.d||{}),[pday]:all.map(id=>keys.includes(id)?keys[k++]:id)}};save();renderResults();});
   const sel=document.getElementById("extra");
-  sel.innerHTML=`<option value="">Ajouter à la production…</option>`+Object.keys(R).filter(id=>!HIDDEN[id]&&!BATCH[id]&&!R[id].base&&!(pr[id]&&pr[id].extra)).map(id=>`<option value="${id}">${R[id].name}</option>`).join("");
+  sel.innerHTML=`<option value="">Ajouter à la production…</option>`+Object.keys(R).filter(id=>!HIDDEN[id]&&!BATCH[id]&&(!R[id].base||DIRECT[R[id].base])&&!(pr[id]&&pr[id].extra)).map(id=>`<option value="${id}">${R[id].name}</option>`).join("");
   renderResults();
 }
 // Hydratation d'une recette = eau du pétrin ÷ farines de la pâte (hors levain et préparations)
