@@ -798,7 +798,10 @@ const shopAt=(date,id)=>blocked(wdOf(date),id)?0:shopAt1(date,id);
 // Fermetures annoncées par Vincent (boutique et production à 0, comme un jour « Magasin fermé »)
 const CLOSE=[["2026-12-25","2027-01-04"]];
 const isClosed=date=>!!((typeof ca!=="undefined"&&ca[date])||{}).closed||CLOSE.some(([a,z])=>date>=a&&date<=z);
-const shopAt1=(date,id)=>{if(isClosed(date))return 0;const v=rawAt(date,id);return id==="focaccia"?snapF(v,date):v;};
+const shopAt1=(date,id)=>{if(isClosed(date))return 0;const v=rawAt(date,id);return (id==="focaccia"?snapF(v,date):v)+dqAt(date,id);};
+// Pains en direct vendus en plus de la pousse retardée (mer, jeu, ven ; le mardi tout est déjà en direct)
+const dOK=(date,id)=>!!DIRECT[id]&&["Mer","Jeu","Ven"].includes(wdOf(date));
+const dqAt=(date,id)=>dOK(date,id)&&!isClosed(date)?(+((sales[date]||{})[id+"D"])||0):0;
 // ---- À partir de la semaine du 20/10/2026 : chaque jour reprend la quantité prévue le même jour de la semaine d'avant (jour fermé : on remonte d'une semaine).
 // Les règles (bilans, ruptures, vacances, fériés) ne changent plus rien : elles donnent seulement une recommandation affichée à côté du chiffre.
 const NEW0="2026-10-20";
@@ -985,8 +988,9 @@ const cur=()=>clients.find(c=>c.id===cid);
 const sale=(sd,id)=>shop(sd,id)+proQ(dateOf(sd),id);
 function production(pd){
   const out={};
-  P.filter(([id])=>!BATCH[id]).forEach(([id,rule])=>SDAYS.forEach(sd=>{const v=sale(sd,id);
-    if(v&&prodDay(rule,sd)===pd){const q=(TO_PROD[id]||(x=>x))(v,dateOf(sd)),o=DIRECT[id]&&pd===sd?id+"D":id;(out[o]=out[o]||{q:0,from:[]});out[o].q+=q;out[o].from.push([sd,v,proBy(dateOf(sd),id)]);}}));
+  P.filter(([id])=>!BATCH[id]).forEach(([id,rule])=>SDAYS.forEach(sd=>{let v=sale(sd,id);
+    const dq=dqAt(dateOf(sd),id);if(dq&&sd===pd){(out[id+"D"]=out[id+"D"]||{q:0,from:[]});out[id+"D"].q+=dq;out[id+"D"].from.push([sd,dq,[]]);}
+    v-=dq;if(v&&prodDay(rule,sd)===pd){const q=(TO_PROD[id]||(x=>x))(v,dateOf(sd)),o=DIRECT[id]&&pd===sd?id+"D":id;(out[o]=out[o]||{q:0,from:[]});out[o].q+=q;out[o].from.push([sd,v,proBy(dateOf(sd),id)]);}}));
   Object.keys(BATCH).forEach(id=>{const b=batchPlan(id)[pd];if(b.need>0||b.q>0)out[id]={q:b.q,from:b.from,batch:b};});
   // Ajouts : par jour de semaine (pains hors ventes, chaque semaine) ou à la date (pain vendu fait un autre jour, une seule fois)
   [extras[pd],extras[dateOf(pd)]].forEach(x=>Object.entries(x||{}).forEach(([id,v])=>{if(v)(out[id]=out[id]||{q:0,from:[]}).q+=v,out[id].extra=v;}));
@@ -1033,7 +1037,7 @@ function renderSales(){
     el.querySelectorAll("[data-price]").forEach(b=>b.onclick=e=>{e.stopPropagation();const id=b.dataset.price;ask(`Prix ${R[id].name} (${PUNIT(id)})`,fmtIn(salePrice(id)??0,1)).then(n=>{if(n==null)return;const v=+String(n).replace(",",".").replace(/\s/g,"");if(!isFinite(v)||v<0)return;setP("sale",id,"",v);save();renderSales();});});return;}
   if(dateOf(sday).slice(5)==="11-11")el.insertAdjacentHTML("beforeend",`<div class="row n11"><div class="name"><b>↑ 11 novembre</b><small>ne pas réduire · plus de pain qu'en 2026</small></div></div>`);
   pIds().map(id=>[id,RULE[id]]).forEach(([id,rule])=>{
-    const v=shop(sday,id),pd=prodDay(rule,sday),tv=shopType(sday,id,dateOf(sday));
+    const dqv=dqAt(dateOf(sday),id),v=shop(sday,id)-dqv,pd=prodDay(rule,sday),tv=shopType(sday,id,dateOf(sday));
     const row=document.createElement("div");row.className="row"+(v?"":" off");
     const when=pd===sday?"produit le jour même":"produit "+DAYNAMES[pd];
     const caTxt=x=>x&&unitTTC(id)?` · <b>${Math.round(x*unitTTC(id))} €</b>`:"";
@@ -1051,6 +1055,10 @@ function renderSales(){
       row.appendChild(sg);el.appendChild(row);return;}
     row.appendChild(stepper(v,"Ventes "+R[id].name,x=>{const dt=dateOf(sday);(sales[dt]=sales[dt]||{})[id]=x;save();row.classList.toggle("off",!x);row.querySelector(".rca").innerHTML=caTxt(x);const pq=row.querySelector(".plq");if(pq)pq.textContent=plq(x);renderSalesHint();},SALE_STEP[id]||1));
     el.appendChild(row);
+    if(dOK(dateOf(sday),id)&&!isClosed(dateOf(sday))){const k=id+"D",dr=document.createElement("div");dr.className="row dsub"+(dqv?"":" off");
+      dr.innerHTML=`<div class="name"><b>${R[k].name}</b><small>produit le jour même<span class="rca">${caTxt(dqv)}</span></small></div>`;
+      dr.appendChild(stepper(dqv,"Ventes "+R[k].name,x=>{const dt=dateOf(sday);(sales[dt]=sales[dt]||{})[k]=x;if(!x)delete sales[dt][k];save();dr.classList.toggle("off",!x);dr.querySelector(".rca").innerHTML=caTxt(x);renderSalesHint();},1));
+      el.appendChild(dr);}
   });
   el.querySelectorAll("[data-reco]").forEach(b=>b.onclick=e=>{e.stopPropagation();const dt=dateOf(sday);(sales[dt]=sales[dt]||{})[b.dataset.reco]=+b.dataset.q;save();renderSales();});
   el.querySelectorAll("[data-ocmd]").forEach(b=>b.onclick=e=>{e.stopPropagation();editCmd=true;draft=null;editBilan=false;editBreads=false;renderSales();});
