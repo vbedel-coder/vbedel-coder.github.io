@@ -833,7 +833,7 @@ function reco(date,id,any){if(date<NEW0||blocked(wdOf(date),id)||isClosed(date)|
   // 11 novembre : jamais de baisse (2026 réduit à tort) ; on part de la dernière semaine normale, +10 % sur les pains.
   if(date.slice(5)==="11-11"){let p=src,n=0;while(n<12&&(isHol(p)||offDay(p))){p=addDays(p,-7);n++;}const ref=n<12?focConv(id,rawAt(p,id),p,date):shopType(wdOf(date),id,date);
     const t=id==="focaccia"?ref:ref?Math.ceil(ref*1.1):0;if(t>r){r=t;why.push("11/11");}}
-  else if(ruleOn("fc")&&fcKP(date)){const k=fcKP(date);if(Math.abs(k-1)>=.01&&r){const t=id==="focaccia"?snapF(r*k,date):Math.round(r*k);if(Math.abs(t-r)>.001){r=t;why.push("prévu "+pctS(k));}}}
+  else if(false&&ruleOn("fc")&&fcKP(date)){const k=fcKP(date);if(Math.abs(k-1)>=.01&&r){const t=id==="focaccia"?snapF(r*k,date):Math.round(r*k);if(Math.abs(t-r)>.001){r=t;why.push("prévu "+pctS(k));}}}
   else if(hd&&!hs){if(id==="focaccia"){if(ruleOn("focHalf")&&r>focH(date)){r=focH(date);why.push("vacances");}}else if(r){r=Math.round(r*(1-holR()));why.push(ferie(date)||isPont(date)?"férié":"vacances");}}
   else if(!hd&&hs){let p=src,n=0;while(n<12&&(isHol(p)||offDay(p))){p=addDays(p,-7);n++;}const ref=n<12?focConv(id,rawAt(p,id),p,date):shopType(wdOf(date),id,date);if(Math.abs(ref-r)>.001){r=ref;why.push("fin des vacances");}}
   if(id!=="focaccia"&&b)r=Math.max(AU(id),r);if(id==="canele")r=Math.round(r/6)*6;
@@ -1200,7 +1200,7 @@ function renderSalesHint(){
   const day=shopCA(sday),dayPro=proCA(sday),wk=SDAYS.reduce((s,d)=>s+shopCA(d)+proCA(d),0),tg=weekTarget(),pct=Math.min(100,wk/tg*100);
   const pmw=(Object.values(fixes()).reduce((a,b)=>a+b,0)+payM())/(1-matr())*(1+tva())*12/objM()/(4.33*12/12);
   document.getElementById("salesCA").innerHTML=`<div class="levains" style="margin-bottom:10px">
-    <div class="lv"><span>CA prévu</span><strong>${eur0(day+dayPro)}</strong>${(q=>q?`<em style="display:block">≈ ${eur0(q.p)}</em>`:"")(fcDay(dateOf(sday)))}</div>
+    <div class="lv"><span>CA prévu</span><strong>${eur0(day+dayPro)}</strong>${(t=>t?`<em style="display:block">${t}</em>`:"")(lwTag(dateOf(sday)))}</div>
     <div class="lv"><span>Semaine</span><strong>${eur0(wk)}</strong><em>objectif ${eur0(tg)} · ${Math.round(wk/tg*100)} %</em></div></div>
     <div class="gauge" style="margin-bottom:16px"><i style="width:${pct}%;background:${wk>=tg?"var(--levain)":wk>=pmw?"var(--flour)":"var(--warn)"}"></i><s style="left:${Math.min(100,pmw/tg*100)}%"></s></div>`;
 }
@@ -1472,9 +1472,7 @@ function rulesHTML(){const today=iso(new Date()),lim=addDays(today,365);
     <tr class="${off("j0")}"><td>Pains en direct : le lendemain<small class="d">samedi : par le jeudi</small></td><td class="q">${tog("j0")}</td></tr>
     <tr class="${off("j1")}"><td>Pousse retardée : 2 jours après<small class="d">mar → jeu, mer → ven, jeu → sam</small></td><td class="q">${tog("j1")}</td></tr>
     <tr class="${off("week")}"><td>Même jour, semaine suivante<small class="d">invendus et ruptures</small></td><td class="q">${tog("week")}</td></tr>
-    <tr class="${off("fc")}"><td>Au prorata du CA prévu<small class="d">tendance, vacances, fériés, météo</small></td><td class="q">${tog("fc")}</td></tr>
   </table></details>
-  <details class="card" open><summary><b>Prévision</b><span id="fcAccS">${fcAccTxt()}</span></summary><div class="fcset"><div id="fcPrevC">${fcPrevHTML()}</div><button class="fcreset" data-fcopen="1">Ouvrir le simulateur</button></div></details>${fcOpen?fcPageHTML():""}
   <details class="card" open><summary><b>Vacances scolaires et fériés</b><span>zone C</span></summary><table>
     <tr class="${off("hol")}"><td>Activer</td><td class="q">${tog("hol")}</td></tr>
     <tr><td>Baisse de la boutique</td><td class="q">${pin("holR","","",holR(),100,"%")}</td></tr>
@@ -1736,6 +1734,9 @@ const lvAll=Object.entries(lv).filter(e=>e[1]>0).sort((a,b)=>b[1]-a[1]),lvE=lvAl
 const caOf=dt=>ca[dt]??CA0[dt]??{};
 const caTot=e=>(e.cb||0)+(e.esp||0);
 const caFull=e=>caTot(e)+(e.x||0);
+// Repère : CA réel du même jour la semaine précédente (11/12/2026, remplace la prévision ≈)
+const lwCA=d=>{const x=addDays(d,-7),e=caOf(x);return e.closed?"fermé":caFull(e)>0?eur0(caFull(e)):null;};
+const lwTag=d=>(v=>v?`${DAYNAMES[wdOf(addDays(d,-7))].slice(0,3)}. ${parse(addDays(d,-7)).getDate()} · ${v}`:"")(lwCA(d));
 // ---- CA prévisionnel (caisse carte + espèces, TTC) ----
 // Prévu = niveau récent (jours normaux, demi-vie 4 semaines) × indice du jour de semaine × vacances/férié × météo × saison N-1.
 // Tout est appris sur la caisse ; un jour de rupture compte pour ce qu'il aurait vendu ; un jour marqué « événement » n'apprend rien.
@@ -1817,7 +1818,7 @@ const FCIC={tendance:"↗",pluie:"🌧",chaud:"☀︎","N-1":"⟲"};
 const fcChips=q=>q&&q.f.length?`<div class="chips">${q.f.map(([k,v])=>`<span class="chip"><i>${FCIC[k]||""}${FCIC[k]?" ":""}${k==="f"?"férié":k}</i>${pctS(v)}</span>`).join("")}</div>`:"";
 const eur2=v=>(Math.round(v*100)/100).toLocaleString("fr-FR",{minimumFractionDigits:2,maximumFractionDigits:2}).replace(/ | /g," ")+" €";
 const caIn=v=>v==null?"":String(v).replace(".",",");
-function renderCA(){const el=document.getElementById("caView");const dt=dateOf(cday),e=caOf(dt);const fq=fcDay(dt),fr=fq?fcRange(fq.p):null,fa=fcAcc();
+function renderCA(){const el=document.getElementById("caView");const dt=dateOf(cday),e=caOf(dt);const lt=lwTag(dt);
   const wkDays=SDAYS.map(d=>[d,dateOf(d)]),wkTot=wkDays.reduce((s,[,x])=>s+caFull(caOf(x)),0),tg=weekTarget();
   const prev=SDAYS.reduce((s,d)=>s+shopCA(d)+proCA(d),0);
   const pct=Math.min(100,wkTot/tg*100);
@@ -1826,19 +1827,18 @@ function renderCA(){const el=document.getElementById("caView");const dt=dateOf(c
   const field=(k,lab,note)=>`<div class="carow"><label for="ca_${k}">${lab}${note||""}</label><div class="cain"><input id="ca_${k}" data-cak="${k}" type="text" inputmode="decimal" autocomplete="off" placeholder="0" value="${caIn(e[k])}"><span>€</span></div></div>`;
   const ecart=e.z!=null&&caTot(e)?caTot(e)-e.z:null;
   el.innerHTML=`<div class="levains" style="margin-bottom:10px">
-      <div class="lv"><span>${DAYNAMES[cday][0].toUpperCase()+DAYNAMES[cday].slice(1)} ${parse(dt).getDate()}</span><strong>${caTot(e)||e.closed?eur0(caFull(e)):eur0(shopCA(cday)+proCA(cday))}</strong>${fq?`<em>≈ ${eur0(fq.p)}${caTot(e)?` · ${pctS(caTot(e)/fq.p)}`:""}</em>`:""}</div>
+      <div class="lv"><span>${DAYNAMES[cday][0].toUpperCase()+DAYNAMES[cday].slice(1)} ${parse(dt).getDate()}</span><strong>${caTot(e)||e.closed?eur0(caFull(e)):eur0(shopCA(cday)+proCA(cday))}</strong>${lt?`<em>${lt}</em>`:""}</div>
       <div class="lv"><span>Semaine</span><strong>${eur0(wkTot)}</strong><em>prévu ${eur0(prev)}</em></div></div>
-    <div class="gauge" style="margin-bottom:${fq&&fq.f.length?8:16}px"><i style="width:${pct}%;background:${wkTot>=tg?"var(--levain)":"var(--tint-fill)"}"></i></div>
-    ${fq&&fq.f.length?`<div style="margin-bottom:16px">${fcChips(fq)}</div>`:""}
+    <div class="gauge" style="margin-bottom:16px"><i style="width:${pct}%;background:${wkTot>=tg?"var(--levain)":"var(--tint-fill)"}"></i></div>
     <div class="list caform"><div class="carow"><label for="ca_closed">Magasin fermé</label><label class="sw"><input type="checkbox" id="ca_closed" ${e.closed?"checked":""} aria-label="Magasin fermé"><i></i></label></div>${e.closed?"":field("cb","Carte")}${e.closed?"":field("esp","Espèces")}
       ${e.closed?"":`<div class="carow catot"><span>Total (espèces + CB)</span><b>${eur2(caTot(e))}</b></div>
       ${field("x","Autre caisse")}
       <div class="carow catot"><span>Total</span><b>${eur2(caFull(e))}</b></div>
       ${field("z","Ticket Z1",ecart!=null?`<small class="caz${Math.abs(ecart)>1?" cawarn":""}">écart ${ecart>0?"+":""}${eur2(ecart)}</small>`:"")}`}
       </div>
-    <h2>Semaine</h2><div class="list">${wkDays.map(([d,x])=>{const t=caFull(caOf(x));return `<div class="row cawk${d===cday?" on":""}${x===iso(new Date())?" tday":""}" data-cday="${d}"><div class="name"><b>${DAYNAMES[d][0].toUpperCase()+DAYNAMES[d].slice(1)} ${parse(x).getDate()}${x===iso(new Date())?`<em class="tdtag">aujourd'hui</em>`:""}</b></div><b class="cav">${caOf(x).closed?"fermé":t?eur0(t):(v=>v?`<i class="fcv">${eur0(v)}</i>`:"—")(shopCA(d)+proCA(d))}</b></div>`;}).join("")}
+    <h2>Semaine</h2><div class="list">${wkDays.map(([d,x])=>{const t=caFull(caOf(x));return `<div class="row cawk${d===cday?" on":""}${x===iso(new Date())?" tday":""}" data-cday="${d}"><div class="name"><b>${DAYNAMES[d][0].toUpperCase()+DAYNAMES[d].slice(1)} ${parse(x).getDate()}${x===iso(new Date())?`<em class="tdtag">aujourd'hui</em>`:""}</b>${(v=>v?`<small>${v}</small>`:"")(lwCA(x))}</div><b class="cav">${caOf(x).closed?"fermé":t?eur0(t):(v=>v?`<i class="fcv">${eur0(v)}</i>`:"—")(shopCA(d)+proCA(d))}</b></div>`;}).join("")}
       <div class="row catot"><div class="name"><b>Total</b><small>objectif ${eur0(tg)} · ${Math.round(wkTot/tg*100)} %</small></div><b class="cav">${eur0(wkTot)}</b></div>
-      ${fa.mape!=null?`<div class="row"><div class="name"><b>≈ Prévision</b><small>${fa.n} jours · écart moyen sur la caisse${meteo.at?"":" · sans météo"}</small></div><b class="cav">±${Math.round(fa.mape*100)} %</b></div>`:""}</div>
+      </div>
     <h2>${mName[0].toUpperCase()+mName.slice(1)}</h2><div class="list"><div class="row catot"><div class="name"><b>Total du mois</b><small>objectif ${eur0(mTg)} · ${Math.round(mTot/mTg*100)} %</small></div><b class="cav">${eur0(mTot)}</b></div></div>`;
   el.querySelectorAll("input[data-cak]").forEach(i=>{i.onfocus=()=>i.select();i.onchange=()=>{const k=i.dataset.cak,raw=i.value.trim().replace(",",".").replace(/\s|€/g,"");
     const cur={...caOf(dt)};if(raw===""){delete cur[k];}else{const v=+raw;if(!isFinite(v)||v<0){i.value=caIn(cur[k]);return;}cur[k]=Math.round(v*100)/100;}
