@@ -1821,14 +1821,16 @@ const caIn=v=>v==null?"":String(v).replace(".",",");
 function renderCA(){const el=document.getElementById("caView");const dt=dateOf(cday),e=caOf(dt);const lt=lwTag(dt);
   const wkDays=SDAYS.map(d=>[d,dateOf(d)]),wkTot=wkDays.reduce((s,[,x])=>s+caFull(caOf(x)),0),tg=weekTarget();
   const prev=SDAYS.reduce((s,d)=>s+shopCA(d)+proCA(d),0);
+  // CA provisoire (11/12/2026) : réel des jours saisis + CA prévu (production planifiée) des jours pas encore saisis
+  const todo=wkDays.filter(([,x])=>!caOf(x).closed&&!(caFull(caOf(x))>0)),plan=([d])=>shopCA(d)+proCA(d),wkProv=wkTot+todo.reduce((s,w)=>s+plan(w),0);
   const pct=Math.min(100,wkTot/tg*100);
   const m=dt.slice(0,7),mk=Object.keys({...CA0,...ca}).filter(k=>k.startsWith(m)),mTot=mk.reduce((s,k)=>s+caFull(caOf(k)),0),mTg=objCA()/objM();
-  const mName=MONTHS[+m.slice(5,7)-1];
+  const mName=MONTHS[+m.slice(5,7)-1],mProv=mTot+todo.filter(([,x])=>x.startsWith(m)).reduce((s,w)=>s+plan(w),0);
   const field=(k,lab,note)=>`<div class="carow"><label for="ca_${k}">${lab}${note||""}</label><div class="cain"><input id="ca_${k}" data-cak="${k}" type="text" inputmode="decimal" autocomplete="off" placeholder="0" value="${caIn(e[k])}"><span>€</span></div></div>`;
   const ecart=e.z!=null&&caTot(e)?caTot(e)-e.z:null;
   el.innerHTML=`<div class="levains" style="margin-bottom:10px">
       <div class="lv"><span>${DAYNAMES[cday][0].toUpperCase()+DAYNAMES[cday].slice(1)} ${parse(dt).getDate()}</span><strong>${caTot(e)||e.closed?eur0(caFull(e)):eur0(shopCA(cday)+proCA(cday))}</strong>${lt?`<em>${lt}</em>`:""}</div>
-      <div class="lv"><span>Semaine</span><strong>${eur0(wkTot)}</strong><em>prévu ${eur0(prev)}</em></div></div>
+      <div class="lv"><span>Semaine</span><strong>${eur0(wkProv)}</strong><em>${wkProv>wkTot?`encaissé ${eur0(wkTot)}`:`prévu ${eur0(prev)}`}</em></div></div>
     <div class="gauge" style="margin-bottom:16px"><i style="width:${pct}%;background:${wkTot>=tg?"var(--levain)":"var(--tint-fill)"}"></i></div>
     <div class="list caform"><div class="carow"><label for="ca_closed">Magasin fermé</label><label class="sw"><input type="checkbox" id="ca_closed" ${e.closed?"checked":""} aria-label="Magasin fermé"><i></i></label></div>${e.closed?"":field("cb","Carte")}${e.closed?"":field("esp","Espèces")}
       ${e.closed?"":`<div class="carow catot"><span>Total (espèces + CB)</span><b>${eur2(caTot(e))}</b></div>
@@ -1837,9 +1839,9 @@ function renderCA(){const el=document.getElementById("caView");const dt=dateOf(c
       ${field("z","Ticket Z1",ecart!=null?`<small class="caz${Math.abs(ecart)>1?" cawarn":""}">écart ${ecart>0?"+":""}${eur2(ecart)}</small>`:"")}`}
       </div>
     <h2>Semaine</h2><div class="list">${wkDays.map(([d,x])=>{const t=caFull(caOf(x));return `<div class="row cawk${d===cday?" on":""}${x===iso(new Date())?" tday":""}" data-cday="${d}"><div class="name"><b>${DAYNAMES[d][0].toUpperCase()+DAYNAMES[d].slice(1)} ${parse(x).getDate()}${x===iso(new Date())?`<em class="tdtag">aujourd'hui</em>`:""}</b>${(v=>v?`<small>${v}</small>`:"")(lwCA(x))}</div><b class="cav">${caOf(x).closed?"fermé":t?eur0(t):(v=>v?`<i class="fcv">${eur0(v)}</i>`:"—")(shopCA(d)+proCA(d))}</b></div>`;}).join("")}
-      <div class="row catot"><div class="name"><b>Total</b><small>objectif ${eur0(tg)} · ${Math.round(wkTot/tg*100)} %</small></div><b class="cav">${eur0(wkTot)}</b></div>
+      <div class="row catot"><div class="name"><b>Total</b><small>${wkProv>wkTot?`encaissé ${eur0(wkTot)} · `:""}objectif ${eur0(tg)} · ${Math.round(wkProv/tg*100)} %</small></div><b class="cav">${eur0(wkProv)}</b></div>
       </div>
-    <h2>${mName[0].toUpperCase()+mName.slice(1)}</h2><div class="list"><div class="row catot"><div class="name"><b>Total du mois</b><small>objectif ${eur0(mTg)} · ${Math.round(mTot/mTg*100)} %</small></div><b class="cav">${eur0(mTot)}</b></div></div>`;
+    <h2>${mName[0].toUpperCase()+mName.slice(1)}</h2><div class="list"><div class="row catot"><div class="name"><b>Total du mois</b><small>${mProv>mTot?`encaissé ${eur0(mTot)} · `:""}objectif ${eur0(mTg)} · ${Math.round(mProv/mTg*100)} %</small></div><b class="cav">${eur0(mProv)}</b></div></div>`;
   el.querySelectorAll("input[data-cak]").forEach(i=>{i.onfocus=()=>i.select();i.onchange=()=>{const k=i.dataset.cak,raw=i.value.trim().replace(",",".").replace(/\s|€/g,"");
     const cur={...caOf(dt)};if(raw===""){delete cur[k];}else{const v=+raw;if(!isFinite(v)||v<0){i.value=caIn(cur[k]);return;}cur[k]=Math.round(v*100)/100;}
     ca[dt]=cur;save();renderCA();};});
