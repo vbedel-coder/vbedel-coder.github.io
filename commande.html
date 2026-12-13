@@ -8,9 +8,9 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
 <meta name="theme-color" content="#FFFFFF">
+<meta name="color-scheme" content="light">
 <style>
-:root{--bg:#FFFFFF;--surface:#F5F5F7;--ink:#1D1D1F;--muted:#6E6E73;--line:rgba(60,60,67,.14);--acc:#A4561A;--acc-soft:rgba(164,86,26,.10);--crust:#F2EADF;--ok:#248A3D;--ok-soft:rgba(52,199,89,.14);--warn:#D70015;--fill:rgba(118,118,128,.12);--shadow:none}
-@media (prefers-color-scheme:dark){:root{--bg:#0B0A09;--surface:#1C1C1E;--ink:#F5F5F7;--muted:#98989F;--line:rgba(84,84,88,.55);--acc:#E0A060;--acc-soft:rgba(224,160,96,.15);--crust:#2A231C;--ok:#30D158;--ok-soft:rgba(48,209,88,.16);--warn:#FF6961;--fill:rgba(118,118,128,.24);--shadow:none}}
+:root{color-scheme:light;--bg:#FFFFFF;--surface:#F5F5F7;--ink:#1D1D1F;--muted:#6E6E73;--line:rgba(60,60,67,.14);--acc:#A4561A;--acc-soft:rgba(164,86,26,.10);--crust:#F2EADF;--ok:#248A3D;--ok-soft:rgba(52,199,89,.14);--warn:#D70015;--fill:rgba(118,118,128,.12);--shadow:none}
 *,*::before,*::after{box-sizing:border-box}
 html{scroll-behavior:smooth;scroll-padding-top:120px}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",system-ui,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased;letter-spacing:-.01em;font-size:17px;line-height:1.47;-webkit-text-size-adjust:100%}
@@ -55,9 +55,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .cta{display:inline-flex;align-items:center;gap:8px;border:0;border-radius:22px;padding:12px 22px;background:var(--acc);color:#fff;font-weight:600;font-size:17px;text-decoration:none}
 .cta.ghost{background:transparent;color:var(--acc);padding-left:8px}
 .art{aspect-ratio:4/3;border-radius:28px;background:radial-gradient(120% 90% at 30% 20%,#F3E4CC 0%,#E2C49B 45%,#C99A65 100%);display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative}
-@media (prefers-color-scheme:dark){.art{background:radial-gradient(120% 90% at 30% 20%,#4A3826 0%,#33261A 55%,#1F1710 100%)}}
 .art svg{width:62%;height:auto;color:#7A3F12;opacity:.9}
-@media (prefers-color-scheme:dark){.art svg{color:#E0A060}}
 .art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 @media (min-width:760px){.hero{padding:64px 0 16px}.hero .in{grid-template-columns:1fr 1fr}}
 /* Sections */
