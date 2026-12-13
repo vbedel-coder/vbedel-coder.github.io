@@ -66,7 +66,7 @@ h2{font-size:clamp(26px,4vw,32px);letter-spacing:-.025em;margin:0 0 16px;line-he
 .shead{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
 .shead a{font-size:15px;color:var(--acc);text-decoration:none;font-weight:600;white-space:nowrap}
 .tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
-@media (min-width:760px){.tiles{grid-template-columns:repeat(4,1fr)}}
+@media (min-width:760px){.tiles{gap:20px}.tiles .tile{aspect-ratio:16/9}}
 .tile{display:flex;flex-direction:column;justify-content:flex-end;aspect-ratio:1;border-radius:22px;background:var(--crust);text-decoration:none;padding:16px;position:relative;overflow:hidden}
 .tile svg{position:absolute;top:14%;left:50%;transform:translateX(-50%);width:52%;height:auto;color:var(--acc);opacity:.85}
 .tile b{font-size:19px;position:relative}
@@ -244,16 +244,16 @@ const ART={
 const IC={shop:S('<path d="M3 9l1.5-5h15L21 9"/><path d="M4 9v11h16V9"/><path d="M9 20v-6h6v6"/>'),clock:S('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'),pin:S('<path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>'),cal:S('<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>'),
   hand:S('<path d="M7 11V6a1.5 1.5 0 0 1 3 0v5M10 10V4.5a1.5 1.5 0 0 1 3 0V10M13 10V5.5a1.5 1.5 0 0 1 3 0V12M16 9.5a1.5 1.5 0 0 1 3 0V14a7 7 0 0 1-7 7h-1a6 6 0 0 1-5-2.7L3.5 15a1.5 1.5 0 0 1 2.5-1.7L7 15"/>'),card:S('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18"/>'),leaf:S('<path d="M5 19c0-9 6-14 15-14 0 9-5 15-14 15"/><path d="M5 19l8-8"/>'),check:S('<path d="M5 12l5 5L20 7"/>',36)};
 // Rayons de la vitrine
-const CATS=[["pain","Pains","Au levain, autour d'un kilo",["froment","graine","blesAnciens","fss","seigle","mie"]],
-  ["special","Pains spéciaux","Céréales et recettes de caractère",["khorasan","epeautre","meteil","chataigne","riz","rugbrod"]],
-  ["focaccia","Focaccia","À la demi-plaque",["focaccia"]],
+const CATS=[["pain","Pains","Au levain, focaccia comprise",["froment","graine","blesAnciens","fss","seigle","mie","khorasan","epeautre","meteil","chataigne","riz","rugbrod","focaccia"]],
   ["douceur","Douceurs","Brioches et canelés",["brioche","brioPep","canele"]]];
+// Picto de chaque carte (le rayon Pains mélange plusieurs formes)
+const ARTOF={khorasan:"special",epeautre:"special",meteil:"special",chataigne:"special",riz:"special",rugbrod:"special",focaccia:"focaccia"};
 const catOf=id=>(CATS.find(c=>c[3].includes(id))||CATS[0])[0];
 // Photos : déposer img/<id>.jpg dans le dépôt puis ajouter l'id ici (ex. "froment")
 const PHOTOS=[];
 // Une ligne par produit, sous le nom
 const DESC={froment:"Froment T80 au levain",graine:"Avoine, courge, lin, sarrasin, tournesol",blesAnciens:"Farine de blés anciens",fss:"Froment, seigle et sarrasin",seigle:"Seigle · le vendredi",mie:"Moelleux, au levain",khorasan:"Farine de khorasan",epeautre:"100 % petit épeautre",meteil:"Froment, seigle, noix · le mercredi",chataigne:"Seigle et châtaigne · le jeudi",riz:"Sans gluten · le samedi",rugbrod:"Seigle et grains, à la danoise",focaccia:"Huile d'olive et olives",brioche:"Pur beurre · ven. et sam.",brioPep:"Brioche aux pépites",canele:"Rhum et vanille"};
-const ph=(id)=>PHOTOS.includes(id)?`<img src="img/${id}.jpg" alt="" loading="lazy">`:ART[catOf(id)]||ART.pain;
+const ph=(id)=>PHOTOS.includes(id)?`<img src="img/${id}.jpg" alt="" loading="lazy">`:ART[ARTOF[id]||catOf(id)]||ART.pain;
 
 let payFail=false,shop=null,day=null,cart={},pay="place",me=store.get("vivant-client")||{},sending=false,view=null;
 const canOrder=()=>!!(shop&&shop.open&&openDays().length);
