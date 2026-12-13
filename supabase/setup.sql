@@ -54,6 +54,11 @@ alter table public.web_orders enable row level security;
 drop policy if exists own on public.web_orders;
 create policy own on public.web_orders for all to authenticated using (auth.uid()=public.vivant_owner()) with check (auth.uid()=public.vivant_owner());
 do $$ begin alter publication supabase_realtime add table public.web_orders; exception when duplicate_object then null; end $$;
+-- Paiement en ligne : lien de paiement Qonto de la commande (créé par la fonction pay), vérifié chaque minute
+alter table public.web_orders add column if not exists link_id text;
+alter table public.web_orders add column if not exists link_url text;
+select cron.unschedule(jobid) from cron.job where jobname='vivant-pay';
+select cron.schedule('vivant-pay','* * * * *',$job$ select net.http_post(url:='https://__REF__.supabase.co/functions/v1/pay',body:='{"sync":true}'::jsonb,headers:='{"Content-Type":"application/json"}'::jsonb) $job$);
 
 -- Prise de commande : tout est vérifié ici avec la carte (ouverture, heure limite, produits du jour, prix), le total est recalculé
 create or replace function public.place_order(p_pickup date, p_name text, p_phone text, p_note text, p_items jsonb, p_pay text default 'place')

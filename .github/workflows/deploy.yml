@@ -51,6 +51,12 @@ jobs:
           fi
       - name: Sonnerie des minuteurs
         run: supabase functions deploy timers --project-ref $REF --no-verify-jwt --use-api --yes
+      - name: Paiement en ligne (liens de paiement Qonto)
+        env:
+          QONTO_API_KEY: ${{ secrets.QONTO_API_KEY }}
+        run: |
+          [ -z "$QONTO_API_KEY" ] || supabase secrets set --project-ref $REF QONTO_API_KEY="$QONTO_API_KEY"
+          supabase functions deploy pay --project-ref $REF --no-verify-jwt --use-api --yes
       - name: Adresse et clé publique pour l'appli
         run: |
           KEY=$(curl -fsS -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" "$API/projects/$REF/api-keys" | jq -r '([.[]|select(.name=="anon")][0].api_key) // ([.[]|select(.type=="publishable")][0].api_key)')
