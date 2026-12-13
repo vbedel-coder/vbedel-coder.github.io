@@ -262,7 +262,7 @@ const TILEIMG={pain:"img/pains.jpg"};
 const ARTOF={khorasan:"special",epeautre:"special",meteil:"special",chataigne:"special",riz:"special",rugbrod:"special",focaccia:"focaccia"};
 const catOf=id=>(CATS.find(c=>c[3].includes(id))||CATS[0])[0];
 // Photos : déposer img/<id>.jpg dans le dépôt puis ajouter l'id ici (ex. "froment")
-const PHOTOS=["froment", "graine", "blesAnciens", "fss", "seigle", "mie", "khorasan", "epeautre", "meteil", "chataigne", "riz", "rugbrod"];
+const PHOTOS=["froment", "graine", "blesAnciens", "fss", "seigle", "mie", "khorasan", "epeautre", "meteil", "chataigne", "riz", "rugbrod", "focaccia"];
 // Une ligne par produit, sous le nom
 const DESC={froment:"Froment T80 au levain",graine:"Avoine, courge, lin, sarrasin, tournesol",blesAnciens:"Farine de blés anciens",fss:"Froment, seigle et sarrasin",seigle:"Seigle · le vendredi",mie:"Moelleux, au levain",khorasan:"Farine de khorasan",epeautre:"100 % petit épeautre",meteil:"Froment, seigle, noix · le mercredi",chataigne:"Seigle et châtaigne · le jeudi",riz:"Sans gluten · le samedi",rugbrod:"Seigle et grains, à la danoise",focaccia:"Huile d'olive et olives",brioche:"Pur beurre · ven. et sam.",brioPep:"Brioche aux pépites",canele:"Rhum et vanille"};
 const ph=(id)=>PHOTOS.includes(id)?`<img src="img/${id}.jpg" alt="" loading="lazy">`:ART[ARTOF[id]||catOf(id)]||ART.pain;
