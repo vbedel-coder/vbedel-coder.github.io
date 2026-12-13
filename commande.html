@@ -7,9 +7,9 @@
 <meta name="description" content="Boulangerie Vivant, 34 rue Servan, Paris 11e : pains au levain, brioches, focaccia et canelés. Commandez en ligne, retirez en boutique.">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
-<meta name="theme-color" content="#F5F1EA">
+<meta name="theme-color" content="#FFFFFF">
 <style>
-:root{--bg:#F5F1EA;--surface:#FFFFFF;--ink:#1D1D1F;--muted:#6E6E73;--line:rgba(60,60,67,.14);--acc:#A4561A;--acc-soft:rgba(164,86,26,.10);--crust:#E9DCC8;--ok:#248A3D;--ok-soft:rgba(52,199,89,.14);--warn:#D70015;--fill:rgba(118,118,128,.12);--shadow:0 1px 2px rgba(0,0,0,.04),0 4px 16px rgba(0,0,0,.05)}
+:root{--bg:#FFFFFF;--surface:#F5F5F7;--ink:#1D1D1F;--muted:#6E6E73;--line:rgba(60,60,67,.14);--acc:#A4561A;--acc-soft:rgba(164,86,26,.10);--crust:#F2EADF;--ok:#248A3D;--ok-soft:rgba(52,199,89,.14);--warn:#D70015;--fill:rgba(118,118,128,.12);--shadow:none}
 @media (prefers-color-scheme:dark){:root{--bg:#0B0A09;--surface:#1C1C1E;--ink:#F5F5F7;--muted:#98989F;--line:rgba(84,84,88,.55);--acc:#E0A060;--acc-soft:rgba(224,160,96,.15);--crust:#2A231C;--ok:#30D158;--ok-soft:rgba(48,209,88,.16);--warn:#FF6961;--fill:rgba(118,118,128,.24);--shadow:none}}
 *,*::before,*::after{box-sizing:border-box}
 html{scroll-behavior:smooth;scroll-padding-top:120px}
@@ -33,7 +33,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .daybar .in{display:flex;align-items:center;gap:8px;height:52px;overflow-x:auto;scrollbar-width:none}
 .daybar .in::-webkit-scrollbar{display:none}
 .daybar .lbl{display:flex;align-items:center;color:var(--muted);flex:0 0 auto;margin-right:2px}
-.chip{flex:0 0 auto;border:0;border-radius:16px;padding:6px 12px;background:var(--surface);box-shadow:var(--shadow);font-size:14px;font-weight:600;white-space:nowrap}
+.chip{flex:0 0 auto;border:0;border-radius:16px;padding:6px 12px;background:var(--fill);box-shadow:var(--shadow);font-size:14px;font-weight:600;white-space:nowrap}
 .chip[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
 .calb{flex:0 0 auto;border:0;background:var(--acc-soft);color:var(--acc);border-radius:16px;height:32px;padding:0 10px;display:flex;align-items:center;gap:6px;font-size:14px;font-weight:600;text-transform:capitalize}
 .mnav{display:flex;align-items:center;justify-content:space-between;margin:4px 0 12px}
