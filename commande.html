@@ -35,6 +35,18 @@ button{font:inherit;color:inherit;cursor:pointer}
 .daybar .lbl{display:flex;align-items:center;color:var(--muted);flex:0 0 auto;margin-right:2px}
 .chip{flex:0 0 auto;border:0;border-radius:16px;padding:6px 12px;background:var(--surface);box-shadow:var(--shadow);font-size:14px;font-weight:600;white-space:nowrap}
 .chip[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+.calb{flex:0 0 auto;border:0;background:var(--acc-soft);color:var(--acc);border-radius:16px;height:32px;padding:0 10px;display:flex;align-items:center;gap:6px;font-size:14px;font-weight:600;text-transform:capitalize}
+.mnav{display:flex;align-items:center;justify-content:space-between;margin:4px 0 12px}
+.mnav b{font-size:19px;text-transform:capitalize}
+.mnav button{width:40px;height:40px;border-radius:20px;border:0;background:var(--fill);font-size:20px}
+.mnav button:disabled{opacity:.3}
+.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
+.grid i{font-style:normal;font-size:12px;font-weight:600;color:var(--muted);padding:4px 0}
+.grid button,.grid span{aspect-ratio:1;border:0;border-radius:50%;font-size:16px;font-variant-numeric:tabular-nums;display:flex;align-items:center;justify-content:center}
+.grid span{color:var(--muted);opacity:.45}
+.grid span:empty{visibility:hidden}
+.grid button{background:var(--acc-soft);font-weight:600}
+.grid button[aria-pressed="true"]{background:var(--acc);color:#fff}
 /* Accueil */
 .hero{padding:40px 0 8px}
 .hero .in{display:grid;gap:28px;align-items:center}
@@ -268,7 +280,9 @@ function render(){
   ["pill","pill2"].forEach(p=>{$(p).textContent=ok?"Commande ouverte":"Commande fermée";$(p).classList.toggle("on",ok);});
   // Jours de retrait
   $("daybar").hidden=!ok;
-  if(ok)$("days").innerHTML=`<span class="lbl">${IC.cal}</span>`+openDays().map(d=>`<button class="chip" data-day="${d}" aria-pressed="${d===day}">${dayShort(d)}</button>`).join("");
+  if(ok){const od=openDays(),near=od.slice(0,8);if(!near.includes(day))near.push(day);
+    $("days").innerHTML=`<button class="calb" id="calBtn" aria-label="Calendrier">${S('<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',18)}${parse(day).toLocaleDateString("fr-FR",{month:"short"})}</button>`+near.map(d=>`<button class="chip" data-day="${d}" aria-pressed="${d===day}">${od.indexOf(d)<8?dayShort(d):parse(d).toLocaleDateString("fr-FR",{weekday:"short",day:"numeric",month:"short"})}</button>`).join("");
+    const sel=$("days").querySelector('[aria-pressed="true"]');if(sel)sel.scrollIntoView({block:"nearest",inline:"nearest"});}
   // Rayons
   const all=(shop.order||[]).filter(id=>shop.products[id]);
   const cats=CATS.map(c=>[...c.slice(0,3),all.filter(id=>catOf(id)===c[0]).sort((a,b)=>ok?ids.includes(b)-ids.includes(a):0)]).filter(c=>c[3].length);
@@ -291,7 +305,18 @@ function step(id,dir){const p=shop.products[id];if(!p)return;
 document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b||b.closest(".sheet"))return;
   if(b.dataset.day){day=b.dataset.day;render();return;}
   const id=b.dataset.inc||b.dataset.dec;if(id){step(id,b.dataset.inc?1:-1);render();return;}
-  if(b.id==="bag"||b.id==="barBtn")openCart();});
+  if(b.id==="bag"||b.id==="barBtn")openCart();
+  if(b.id==="calBtn")cal(day.slice(0,7));});
+
+// Calendrier par mois (horizon illimité) : jours ouverts à la commande en couleur
+function cal(m){const ds=openDays(),months=[...new Set(ds.map(d=>d.slice(0,7)))],i=months.indexOf(m);
+  const [y,mo]=m.split("-").map(Number),first=new Date(y,mo-1,1),n=new Date(y,mo,0).getDate(),pad=(first.getDay()+6)%7;
+  let g=["L","M","M","J","V","S","D"].map(x=>`<i>${x}</i>`).join("")+"<span></span>".repeat(pad);
+  for(let d=1;d<=n;d++){const k=m+"-"+String(d).padStart(2,"0");g+=ds.includes(k)?`<button data-cal="${k}" aria-pressed="${k===day}">${d}</button>`:`<span>${d}</span>`;}
+  let bg=document.querySelector(".calbg");if(!bg){bg=document.createElement("div");bg.className="sheetbg calbg";document.body.appendChild(bg);
+    bg.onclick=e=>{const b=e.target.closest("button");if(e.target===bg||(b&&b.dataset.close!==undefined)){bg.remove();return;}if(!b)return;
+      if(b.dataset.m){cal(b.dataset.m);return;}if(b.dataset.cal){day=b.dataset.cal;bg.remove();render();}};}
+  bg.innerHTML=`<div class="sheet" role="dialog" aria-modal="true" aria-label="Calendrier"><div class="grab"></div><div class="mnav"><button data-m="${months[i-1]||""}" ${i>0?"":"disabled"} aria-label="Mois précédent">‹</button><b>${first.toLocaleDateString("fr-FR",{month:"long",year:"numeric"})}</b><button data-m="${months[i+1]||""}" ${i>=0&&i<months.length-1?"":"disabled"} aria-label="Mois suivant">›</button></div><div class="grid">${g}</div></div>`;}
 
 // Panier et validation
 function openCart(){view="cart";let bg=document.querySelector(".sheetbg");
