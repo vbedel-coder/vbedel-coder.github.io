@@ -183,7 +183,7 @@ input::placeholder{color:var(--muted)}
 
   <section id="retrait"><div class="in">
     <div class="duo">
-      <div class="panel"><div class="ic" data-ic="shop"></div><h3>Retrait en boutique</h3><p>Choisissez votre jour, votre pain est mis de côté. Vous passez le prendre aux heures d'ouverture, et vous réglez sur place.</p></div>
+      <div class="panel"><div class="ic" data-ic="shop"></div><h3>Retrait en boutique</h3><p>Choisissez votre jour, votre pain est mis de côté. Vous passez le prendre aux heures d'ouverture, et vous réglez <span id="payTxt">sur place</span>.</p></div>
       <div class="panel"><div class="ic" data-ic="clock"></div><h3>Façonné à la main</h3><p>Levain naturel, longue fermentation, cuisson du jour.</p></div>
     </div>
   </div></section>
@@ -255,7 +255,7 @@ const PHOTOS=[];
 const DESC={froment:"Froment T80 au levain",graine:"Avoine, courge, lin, sarrasin, tournesol",blesAnciens:"Farine de blés anciens",fss:"Froment, seigle et sarrasin",seigle:"Seigle · le vendredi",mie:"Moelleux, au levain",khorasan:"Farine de khorasan",epeautre:"100 % petit épeautre",meteil:"Froment, seigle, noix · le mercredi",chataigne:"Seigle et châtaigne · le jeudi",riz:"Sans gluten · le samedi",rugbrod:"Seigle et grains, à la danoise",focaccia:"Huile d'olive et olives",brioche:"Pur beurre · ven. et sam.",brioPep:"Brioche aux pépites",canele:"Rhum et vanille"};
 const ph=(id)=>PHOTOS.includes(id)?`<img src="img/${id}.jpg" alt="" loading="lazy">`:ART[catOf(id)]||ART.pain;
 
-let shop=null,day=null,cart={},pay="place",me=store.get("vivant-client")||{},sending=false,view=null;
+let payFail=false,shop=null,day=null,cart={},pay="place",me=store.get("vivant-client")||{},sending=false,view=null;
 const canOrder=()=>!!(shop&&shop.open&&openDays().length);
 const openItems=d=>{const now=Date.now(),it=((shop.days||{})[d]||{}).items||{};return (shop.order||[]).filter(id=>it[id]&&Date.parse(it[id])>now&&shop.products[id]);};
 const openDays=()=>Object.keys(shop.days||{}).sort().filter(d=>openItems(d).length);
@@ -266,7 +266,7 @@ const qtyTxt=(id,q)=>{if(id!=="focaccia")return String(q);const h=Math.round(q/s
 // Habillage fixe
 $("heroArt").innerHTML=ART.pain;$("aboutArt").innerHTML=ART.special;
 document.querySelectorAll("[data-ic]").forEach(e=>e.innerHTML=IC[e.dataset.ic]);
-$("trust").innerHTML=[["hand","Fait main"],["leaf","Levain naturel"],["shop","Retrait en boutique"],["card","Paiement sur place"]].map(([i,t])=>`<div>${IC[i]}${t}</div>`).join("");
+$("trust").innerHTML=[["hand","Fait main"],["leaf","Levain naturel"],["shop","Retrait en boutique"],["card",`<span id="payTr">Paiement sur place</span>`]].map(([i,t])=>`<div>${IC[i]}${t}</div>`).join("");
 
 async function load(){
   if(sb){const {data,error}=await sb.from("shop").select("data").eq("id",1).maybeSingle();shop=!error&&data&&data.data||null;}
@@ -278,6 +278,7 @@ function render(){
   const ok=canOrder(),ids=ok?openItems(day):[];
   Object.keys(cart).forEach(id=>{if(!ids.includes(id))delete cart[id];});
   ["pill","pill2"].forEach(p=>{$(p).textContent=ok?"Commande ouverte":"Commande fermée";$(p).classList.toggle("on",ok);});
+  $("payTxt").textContent=shop.qonto?"en ligne ou sur place":"sur place";$("payTr").textContent=shop.qonto?"Paiement en ligne ou sur place":"Paiement sur place";
   // Jours de retrait
   $("daybar").hidden=!ok;
   if(ok){const od=openDays(),near=od.slice(0,8);if(!near.includes(day))near.push(day);
@@ -353,7 +354,11 @@ async function send(){keep();const err=$("err");err.textContent="";
     if(k==="tard"||k==="jour"||k==="produit"||k==="ferme"){closeCart();await load();alertTop(MSG[k]);return;}
     err.textContent=k?MSG[k]:"Envoi impossible, réessayez.";$("go").disabled=false;return;}
   store.set("vivant-client",{name,phone});
-  const items=Object.entries(cart),d=day,paid=shop.qonto&&pay==="qonto";cart={};me.note="";view="done";bar();
+  // Paiement en ligne : direction la page de paiement Qonto ; si elle ne répond pas, la commande reste due sur place
+  if(shop.qonto&&pay==="qonto"&&data&&data.id){$("go").disabled=true;$("go").firstChild.textContent="…";
+    try{const r=await sb.functions.invoke("pay",{body:{id:data.id}});if(r.data&&r.data.url){store.set("vivant-pending",{id:data.id,day,total:data.total});cart={};location.href=r.data.url;return;}}catch(e){}
+    payFail=true;}
+  const items=Object.entries(cart),d=day,paid=shop.qonto&&pay==="qonto"&&!payFail;payFail=false;cart={};me.note="";view="done";bar();
   document.querySelector(".sheetbg").innerHTML=`<div class="sheet" role="dialog" aria-modal="true"><div class="done"><div class="ok">${IC.check}</div><h2>Commande enregistrée</h2><p>À retirer <span>${dayLong(d)}</span><br>34 rue Servan, Paris 11e</p>
     <div class="list">${items.map(([id,q])=>`<div class="row"><div class="name"><b>${esc(shop.products[id].name)}</b></div><b class="q">${qtyTxt(id,q)}${id==="focaccia"?" plaque":""}</b></div>`).join("")}
     <div class="row"><div class="name"><b>Total</b><small>${paid?"payé en ligne":"à régler sur place"}</small></div><b class="q">${eur(data&&data.total!=null?+data.total:0)}</b></div></div>
@@ -361,7 +366,14 @@ async function send(){keep();const err=$("err");err.textContent="";
 // Message bref sous la barre du haut (jamais de fenêtre native)
 function alertTop(t){if(!t)return;const p=$("pill");const o=p.textContent;p.textContent=t;setTimeout(()=>{p.textContent=o;},4000);}
 
-load();
+// Retour de la page de paiement : confirmation
+async function back(){const pd=store.get("vivant-pending");if(!pd||!sb)return;store.set("vivant-pending",null);
+  let ok=false;for(let i=0;i<3&&!ok;i++){try{const r=await sb.functions.invoke("pay",{body:{id:pd.id}});ok=!!(r.data&&r.data.paid);}catch(e){}if(!ok)await new Promise(r=>setTimeout(r,2000));}
+  view="done";let bg=document.createElement("div");bg.className="sheetbg";document.body.appendChild(bg);bg.addEventListener("click",sheetClick);document.body.style.overflow="hidden";
+  bg.innerHTML=`<div class="sheet" role="dialog" aria-modal="true"><div class="done"><div class="ok">${IC.check}</div><h2>Commande enregistrée</h2><p>À retirer ${dayLong(pd.day)}<br>34 rue Servan, Paris 11e</p>
+    <div class="list"><div class="row"><div class="name"><b>Total</b><small>${ok?"payé en ligne":"paiement en cours de vérification"}</small></div><b class="q">${eur(+pd.total||0)}</b></div></div>
+    <button class="go" id="again" style="justify-content:center">Terminé</button></div></div>`;bar();}
+load().then(back);
 })();
 </script>
 </body>
