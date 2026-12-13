@@ -7,9 +7,9 @@
 <meta name="description" content="Boulangerie Vivant, 34 rue Servan, Paris 11e : pains au levain, brioches, focaccia et canelés. Commandez en ligne, retirez en boutique.">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
-<meta name="theme-color" content="#F5F1EA">
+<meta name="theme-color" content="#FFFFFF">
 <style>
-:root{--bg:#F5F1EA;--surface:#FFFFFF;--ink:#1D1D1F;--muted:#6E6E73;--line:rgba(60,60,67,.14);--acc:#A4561A;--acc-soft:rgba(164,86,26,.10);--crust:#E9DCC8;--ok:#248A3D;--ok-soft:rgba(52,199,89,.14);--warn:#D70015;--fill:rgba(118,118,128,.12);--shadow:0 1px 2px rgba(0,0,0,.04),0 4px 16px rgba(0,0,0,.05)}
+:root{--bg:#FFFFFF;--surface:#F5F5F7;--ink:#1D1D1F;--muted:#6E6E73;--line:rgba(60,60,67,.14);--acc:#A4561A;--acc-soft:rgba(164,86,26,.10);--crust:#F2EADF;--ok:#248A3D;--ok-soft:rgba(52,199,89,.14);--warn:#D70015;--fill:rgba(118,118,128,.12);--shadow:none}
 @media (prefers-color-scheme:dark){:root{--bg:#0B0A09;--surface:#1C1C1E;--ink:#F5F5F7;--muted:#98989F;--line:rgba(84,84,88,.55);--acc:#E0A060;--acc-soft:rgba(224,160,96,.15);--crust:#2A231C;--ok:#30D158;--ok-soft:rgba(48,209,88,.16);--warn:#FF6961;--fill:rgba(118,118,128,.24);--shadow:none}}
 *,*::before,*::after{box-sizing:border-box}
 html{scroll-behavior:smooth;scroll-padding-top:120px}
@@ -33,7 +33,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .daybar .in{display:flex;align-items:center;gap:8px;height:52px;overflow-x:auto;scrollbar-width:none}
 .daybar .in::-webkit-scrollbar{display:none}
 .daybar .lbl{display:flex;align-items:center;color:var(--muted);flex:0 0 auto;margin-right:2px}
-.chip{flex:0 0 auto;border:0;border-radius:16px;padding:6px 12px;background:var(--surface);box-shadow:var(--shadow);font-size:14px;font-weight:600;white-space:nowrap}
+.chip{flex:0 0 auto;border:0;border-radius:16px;padding:6px 12px;background:var(--fill);box-shadow:var(--shadow);font-size:14px;font-weight:600;white-space:nowrap}
 .chip[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
 .calb{flex:0 0 auto;border:0;background:var(--acc-soft);color:var(--acc);border-radius:16px;height:32px;padding:0 10px;display:flex;align-items:center;gap:6px;font-size:14px;font-weight:600;text-transform:capitalize}
 .mnav{display:flex;align-items:center;justify-content:space-between;margin:4px 0 12px}
@@ -70,6 +70,14 @@ h2{font-size:clamp(26px,4vw,32px);letter-spacing:-.025em;margin:0 0 16px;line-he
 .tile{display:flex;flex-direction:column;justify-content:flex-end;aspect-ratio:1;border-radius:22px;background:var(--crust);text-decoration:none;padding:16px;position:relative;overflow:hidden}
 .tile svg{position:absolute;top:14%;left:50%;transform:translateX(-50%);width:52%;height:auto;color:var(--acc);opacity:.85}
 .tile b{font-size:19px;position:relative}
+.tile.photo{color:#fff}
+.tile.photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.tile.photo::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 45%,rgba(0,0,0,.55))}
+.tile.photo b,.tile.photo small{z-index:1;color:#fff}
+.gal{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(200px,28%);gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding-bottom:4px}
+.gal::-webkit-scrollbar{display:none}
+.gal img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:18px;scroll-snap-align:start;display:block}
+@media (max-width:640px){.gal{grid-auto-columns:62%}}
 .tile small{color:var(--muted);font-size:14px;position:relative}
 .cards{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
 @media (min-width:640px){.cards{grid-template-columns:repeat(3,1fr)}}
@@ -201,6 +209,11 @@ input::placeholder{color:var(--muted)}
     </div>
   </div></section>
 
+  <section id="fournil"><div class="in">
+    <div class="shead"><h2>Au fournil</h2><a href="https://www.instagram.com/vivant_boulangerie/">Instagram ›</a></div>
+    <div class="gal" id="gal"></div>
+  </div></section>
+
   <section id="boutique"><div class="in">
     <h2>Notre boutique</h2>
     <div class="duo">
@@ -247,6 +260,7 @@ const IC={shop:S('<path d="M3 9l1.5-5h15L21 9"/><path d="M4 9v11h16V9"/><path d=
 const CATS=[["pain","Pains","Au levain, focaccia comprise",["froment","graine","blesAnciens","fss","seigle","mie","khorasan","epeautre","meteil","chataigne","riz","rugbrod","focaccia"]],
   ["douceur","Douceurs","Brioches et canelés",["brioche","brioPep","canele"]]];
 // Picto de chaque carte (le rayon Pains mélange plusieurs formes)
+const TILEIMG={pain:"img/pains.jpg"};
 const ARTOF={khorasan:"special",epeautre:"special",meteil:"special",chataigne:"special",riz:"special",rugbrod:"special",focaccia:"focaccia"};
 const catOf=id=>(CATS.find(c=>c[3].includes(id))||CATS[0])[0];
 // Photos : déposer img/<id>.jpg dans le dépôt puis ajouter l'id ici (ex. "froment")
@@ -264,7 +278,8 @@ const count=()=>Object.values(cart).length;
 const qtyTxt=(id,q)=>{if(id!=="focaccia")return String(q);const h=Math.round(q/shop.products[id].step),w=Math.floor(h/2);return (w||"")+(h%2?"½":"");};
 
 // Habillage fixe
-$("heroArt").innerHTML=ART.pain;$("aboutArt").innerHTML=ART.special;
+$("heroArt").innerHTML=`<img src="img/accueil.jpg" alt="Pains au levain Vivant">`;$("aboutArt").innerHTML=`<img src="img/apropos.jpg" alt="Façonnage à la main" loading="lazy">`;
+$("gal").innerHTML=[1,2,3,4,5,6,7,8].map(i=>`<img src="img/g${i}.jpg" alt="" loading="lazy">`).join("");
 document.querySelectorAll("[data-ic]").forEach(e=>e.innerHTML=IC[e.dataset.ic]);
 $("trust").innerHTML=[["hand","Fait main"],["leaf","Levain naturel"],["shop","Retrait en boutique"],["card",`<span id="payTr">Paiement sur place</span>`]].map(([i,t])=>`<div>${IC[i]}${t}</div>`).join("");
 
@@ -287,7 +302,7 @@ function render(){
   // Rayons
   const all=(shop.order||[]).filter(id=>shop.products[id]);
   const cats=CATS.map(c=>[...c.slice(0,3),all.filter(id=>catOf(id)===c[0]).sort((a,b)=>ok?ids.includes(b)-ids.includes(a):0)]).filter(c=>c[3].length);
-  $("tiles").innerHTML=cats.map(([k,t,s])=>`<a class="tile" href="#c-${k}">${ART[k]}<b>${t}</b><small>${s}</small></a>`).join("")||`<p style="color:var(--muted)">La carte arrive bientôt.</p>`;
+  $("tiles").innerHTML=cats.map(([k,t,s])=>`<a class="tile${TILEIMG[k]?" photo":""}" href="#c-${k}">${TILEIMG[k]?`<img src="${TILEIMG[k]}" alt="" loading="lazy">`:ART[k]}<b>${t}</b><small>${s}</small></a>`).join("")||`<p style="color:var(--muted)">La carte arrive bientôt.</p>`;
   $("fN").textContent=all.length||"15";
   $("cats").innerHTML=cats.map(([k,t,s,list])=>`<section id="c-${k}"><div class="in"><div class="shead"><h2>${t}</h2></div><div class="cards">`+list.map(id=>{
     const p=shop.products[id],q=cart[id]||0,av=ids.includes(id);
