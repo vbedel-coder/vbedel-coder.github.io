@@ -343,7 +343,8 @@ function bar(){const n=count(),t=total();
   $("bar").hidden=!n||!!view;$("barN").textContent=n;$("barP").textContent=eur(t);}
 
 function step(id,dir){const p=shop.products[id];if(!p)return;
-  const q=Math.round(((cart[id]||0)+dir*p.step)*1000)/1000;
+  // Demi-pain seulement en premier : 0 → 0,5 → 1 → 2 → 3…
+  const c=cart[id]||0,q=p.step===.5?(dir>0?(c<1?c+.5:Math.floor(c)+1):(c<=1?c-.5:Math.ceil(c)-1)):Math.round((c+dir*p.step)*1000)/1000;
   if(q<=0)delete cart[id];else if(q<=p.max+1e-9)cart[id]=q;}
 
 document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b||b.closest(".sheet"))return;
