@@ -65,6 +65,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 .fetes{display:flex;flex-direction:column;gap:2px;background:var(--crust);border-radius:16px;padding:12px 16px;margin:0 0 22px;font-size:15px;max-width:34ch}
 .fetes b{font-family:var(--serif);font-size:18px}
 .fetes2{margin-top:12px;font-weight:600}
+.dayrow{width:100%;border:0;background:none;font:inherit;color:inherit;text-align:left;cursor:pointer}
+.dayrow .chg{margin-left:auto;color:var(--acc);font-weight:600;font-size:15px}
 /* Sections */
 section{padding:36px 0 8px}
 h2{font-family:var(--serif);font-size:clamp(26px,4vw,32px);letter-spacing:0;margin:0 0 16px;line-height:1.1}
@@ -316,7 +318,7 @@ function render(){
   // Jours de retrait
   $("daybar").hidden=!ok;
   if(ok){const od=openDays(),near=od.slice(0,8);if(!near.includes(day))near.push(day);
-    $("days").innerHTML=`<button class="calb" id="calBtn" aria-label="Calendrier">${S('<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',18)}${parse(day).toLocaleDateString("fr-FR",{month:"short"})}</button>`+near.map(d=>`<button class="chip" data-day="${d}" aria-pressed="${d===day}">${od.indexOf(d)<8?dayShort(d)+(AVANT[d]?` · ${AVANT[d]}`:""):parse(d).toLocaleDateString("fr-FR",{weekday:"short",day:"numeric",month:"short"})}</button>`).join("");
+    $("days").innerHTML=`<span class="lbl">Retrait</span><button class="calb" id="calBtn" aria-label="Calendrier">${S('<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',18)}${parse(day).toLocaleDateString("fr-FR",{month:"short"})}</button>`+near.map(d=>`<button class="chip" data-day="${d}" aria-pressed="${d===day}">${od.indexOf(d)<8?dayShort(d)+(AVANT[d]?` · ${AVANT[d]}`:""):parse(d).toLocaleDateString("fr-FR",{weekday:"short",day:"numeric",month:"short"})}</button>`).join("");
     const sel=$("days").querySelector('[aria-pressed="true"]');if(sel)sel.scrollIntoView({block:"nearest",inline:"nearest"});}
   // Rayons
   const all=(shop.order||[]).filter(id=>shop.products[id]&&!HIDE.includes(id));
@@ -349,7 +351,7 @@ function cal(m){const ds=openDays(),months=[...new Set(ds.map(d=>d.slice(0,7)))]
   for(let d=1;d<=n;d++){const k=m+"-"+String(d).padStart(2,"0");g+=ds.includes(k)?`<button data-cal="${k}" aria-pressed="${k===day}">${d}</button>`:`<span>${d}</span>`;}
   let bg=document.querySelector(".calbg");if(!bg){bg=document.createElement("div");bg.className="sheetbg calbg";document.body.appendChild(bg);
     bg.onclick=e=>{const b=e.target.closest("button");if(e.target===bg||(b&&b.dataset.close!==undefined)){bg.remove();return;}if(!b)return;
-      if(b.dataset.m){cal(b.dataset.m);return;}if(b.dataset.cal){day=b.dataset.cal;bg.remove();render();}};}
+      if(b.dataset.m){cal(b.dataset.m);return;}if(b.dataset.cal){day=b.dataset.cal;bg.remove();render();if(view==="cart")sheet();}};}
   bg.innerHTML=`<div class="sheet" role="dialog" aria-modal="true" aria-label="Calendrier"><div class="grab"></div><div class="mnav"><button data-m="${months[i-1]||""}" ${i>0?"":"disabled"} aria-label="Mois précédent">‹</button><b>${first.toLocaleDateString("fr-FR",{month:"long",year:"numeric"})}</b><button data-m="${months[i+1]||""}" ${i>=0&&i<months.length-1?"":"disabled"} aria-label="Mois suivant">›</button></div><div class="grid">${g}</div></div>`;}
 
 // Panier et validation
@@ -361,7 +363,7 @@ function closeCart(){keep();const bg=document.querySelector(".sheetbg");if(bg)bg
 function sheet(){const bg=document.querySelector(".sheetbg");if(!bg)return;const items=Object.entries(cart);
   if(!items.length&&view==="cart"){closeCart();return;}
   bg.innerHTML=`<div class="sheet" role="dialog" aria-modal="true" aria-label="Panier"><div class="grab"></div><div class="shd"><h2>Panier</h2><button class="x" data-close aria-label="Fermer">✕</button></div>
-    <h4>Retrait</h4><div class="list"><div class="row">${IC.cal}<div class="name"><b>${(t=>t[0].toUpperCase()+t.slice(1))(dayLong(day))}</b><small>34 rue Servan, Paris 11e${avant(day)}</small></div></div></div>
+    <h4>Retrait</h4><div class="list"><button class="row dayrow" data-chday>${IC.cal}<div class="name"><b>${(t=>t[0].toUpperCase()+t.slice(1))(dayLong(day))}</b><small>34 rue Servan, Paris 11e${avant(day)}</small></div><span class="chg">Changer</span></button></div>
     <h4>Produits</h4><div class="list">${items.map(([id,q])=>{const p=shop.products[id];return `<div class="row"><div class="name"><b>${esc(p.name)}</b><small>${eur(q/p.step*p.price)}</small></div><div class="stepper"><button data-dec="${id}" aria-label="Retirer">−</button><output>${qtyTxt(id,q)}</output><button data-inc="${id}" aria-label="Ajouter" ${q+p.step>p.max+1e-9?"disabled":""}>+</button></div></div>`;}).join("")}</div>
     <h4>Coordonnées</h4><div class="list"><div class="row"><input id="nm" placeholder="Nom" autocomplete="name" value="${esc(me.name||"")}"></div><div class="row"><input id="ph" type="tel" inputmode="tel" placeholder="Téléphone" autocomplete="tel" value="${esc(me.phone||"")}"></div></div>
     ${shop.qonto?`<h4>Paiement</h4><div class="seg"><button data-pay="place" aria-pressed="${pay==="place"}">${IC.shop}Sur place</button><button data-pay="qonto" aria-pressed="${pay==="qonto"}">${IC.card}En ligne</button></div>`:""}
@@ -373,6 +375,7 @@ function sheetClick(e){const bg=e.currentTarget;if(e.target===bg){closeCart();re
   const b=e.target.closest("button");if(!b)return;
   if(b.dataset.close!==undefined){closeCart();return;}
   if(b.dataset.pay){keep();pay=b.dataset.pay;sheet();return;}
+  if(b.dataset.chday!==undefined){keep();cal(day.slice(0,7));return;}
   const id=b.dataset.inc||b.dataset.dec;if(id){keep();step(id,b.dataset.inc?1:-1);sheet();bar();return;}
   if(b.id==="go")send();
   if(b.id==="again")closeCart();}
