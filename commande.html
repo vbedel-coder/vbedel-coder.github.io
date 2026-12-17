@@ -84,9 +84,9 @@ h2{font-family:var(--serif);font-size:clamp(26px,4vw,32px);letter-spacing:0;marg
 .gal img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:18px;scroll-snap-align:start;display:block}
 @media (max-width:640px){.gal{grid-auto-columns:62%}}
 .tile small{color:var(--muted);font-size:14px;position:relative}
-.cards{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
-@media (min-width:640px){.cards{grid-template-columns:repeat(3,1fr)}}
-@media (min-width:960px){.cards{grid-template-columns:repeat(4,1fr)}}
+.cards{display:grid;grid-template-columns:1fr;gap:10px}
+@media (min-width:640px){.cards{grid-template-columns:repeat(2,1fr)}}
+@media (min-width:960px){.cards{grid-template-columns:repeat(3,1fr)}}
 .card{background:var(--surface);border-radius:20px;box-shadow:var(--shadow);overflow:hidden;display:flex;flex-direction:column}
 .card .ph{aspect-ratio:2/1;background:var(--crust);display:flex;align-items:center;justify-content:center;position:relative}
 .card .ph svg{width:46%;height:auto;color:var(--acc);opacity:.8}
@@ -94,7 +94,7 @@ h2{font-family:var(--serif);font-size:clamp(26px,4vw,32px);letter-spacing:0;marg
 .card .bd{padding:12px 14px 14px;display:flex;flex-direction:column;gap:2px;flex:1}
 .card b{font-weight:600;font-size:16px;line-height:1.25}
 .card small{color:var(--muted);font-size:13px}
-.card .ft{display:flex;align-items:center;justify-content:space-between;margin-top:auto;padding-top:10px;min-height:46px}
+.card .ft{display:flex;align-items:center;justify-content:space-between;margin-top:auto;padding-top:6px;min-height:44px}
 .card .pr{font-weight:600;font-variant-numeric:tabular-nums}
 .card.off{opacity:.5}
 .card.on{box-shadow:0 0 0 2px var(--acc),var(--shadow)}
@@ -181,18 +181,16 @@ input::placeholder{color:var(--muted)}
   <div class="hero"><div class="in">
     <div>
       <h1>Vivant<span>Boulangerie</span></h1>
-      <p>Pain au levain, rue Servan, Paris 11e. Commandez en ligne, retirez en boutique.</p>
+      <p>Nous produisons un pain au levain naturel, réalisé à partir de farines issues de l'agriculture biologique et paysanne.</p>
       <div class="fetes" id="fetes"><b>Fêtes</b><span>24 et 31 déc. · dès 10 h · retrait des commandes avant 16 h</span><span>Fermé du 25 au 30 déc.</span></div><a class="cta" href="#produits">Commander</a><a class="cta ghost" href="#apropos">À propos ›</a>
     </div>
     <div class="art" id="heroArt"></div>
   </div></div>
 
   <section id="produits"><div class="in">
-    <div class="shead"><h2>Nos produits</h2></div>
-    <div class="tiles" id="tiles"></div>
+    <div class="shead"><h2>La carte</h2></div>
+    <div class="cards" id="cats"></div>
   </div></section>
-
-  <div id="cats"></div>
 
   <section id="retrait"><div class="in">
     <div class="duo">
@@ -281,7 +279,7 @@ const kg=v=>(Math.round(v*2)/2).toLocaleString("fr-FR",{maximumFractionDigits:2}
 const prix=p=>{const l=String(p.label||""),pc=l.match(/(\d+)\s*pi[eè]ces?/i);if(pc)return (Math.round(p.price/+pc[1]*100)/100).toLocaleString("fr-FR",{minimumFractionDigits:2})+" € pièce";
   const g=l.match(/([\d,]+)\s*(kg|g)\b/);if(!g)return eur(p.price);const w=parseFloat(g[1].replace(",","."))*(g[2]==="kg"?1:.001);return w>0?kg(p.price/w):eur(p.price);};
 // Ordre des pains voulu par Vincent, puis le reste dans l'ordre de l'appli
-const ORDRE=["froment","graine","fss","epeautre","blesAnciens","riz"];
+const ORDRE=["froment","graine","fss","epeautre","blesAnciens","riz","seigle","chataigne","mie","canele","brioche"];
 const rang=id=>{const i=ORDRE.indexOf(id);return i<0?100+(shop.order||[]).indexOf(id):i;};
 // Heure limite de retrait pour certains jours (affichée au panier et à la confirmation)
 const AVANT={"2026-12-24":"16 h","2026-12-31":"16 h"};
@@ -322,13 +320,12 @@ function render(){
     const sel=$("days").querySelector('[aria-pressed="true"]');if(sel)sel.scrollIntoView({block:"nearest",inline:"nearest"});}
   // Rayons
   const all=(shop.order||[]).filter(id=>shop.products[id]&&!HIDE.includes(id));
-  const cats=CATS.map(c=>[...c.slice(0,3),all.filter(id=>catOf(id)===c[0]).sort((a,b)=>rang(a)-rang(b))]).filter(c=>c[3].length);
-  $("tiles").innerHTML=cats.map(([k,t,s])=>`<a class="tile${TILEIMG[k]?" photo":""}" href="#c-${k}">${TILEIMG[k]?`<img src="${TILEIMG[k]}" alt="" loading="lazy">`:ART[k]}<b>${t}</b><small>${s}</small></a>`).join("")||`<p style="color:var(--muted)">La carte arrive bientôt.</p>`;
+  const list=all.slice().sort((a,b)=>rang(a)-rang(b));
   $("fN").textContent=all.length||"15";
-  $("cats").innerHTML=cats.map(([k,t,s,list])=>`<section id="c-${k}"><div class="in"><div class="shead"><h2>${t}</h2></div><div class="cards">`+list.map(id=>{
+  $("cats").innerHTML=list.map(id=>{
     const p=shop.products[id],q=cart[id]||0,av=ids.includes(id);
     const ctl=!ok?"":!av?`<span class="na">Pas ce jour</span>`:q?`<div class="stepper"><button data-dec="${id}" aria-label="Retirer">−</button><output>${qtyTxt(id,q)}</output><button data-inc="${id}" aria-label="Ajouter" ${q+p.step>p.max+1e-9?"disabled":""}>+</button></div>`:`<button class="add" data-inc="${id}" aria-label="Ajouter ${esc(p.name)}">+</button>`;
-    return `<div class="card${ok&&!av?" off":""}${q?" on":""}"><div class="ph">${ph(id)}</div><div class="bd"><b>${esc(p.name)}</b><small>${esc(DESC[id]||"")}</small><small>${esc(p.label||"")}</small><div class="ft"><span class="pr">${prix(p)}</span>${ctl}</div></div></div>`;}).join("")+`</div></div></section>`).join("");
+    return `<div class="card${ok&&!av?" off":""}${q?" on":""}"><div class="bd"><b>${esc(p.name)}</b><small>${esc(DESC[id]||"")}</small><small>${esc(p.label||"")}</small><div class="ft"><span class="pr">${prix(p)}</span>${ctl}</div></div></div>`;}).join("")||`<p style="color:var(--muted)">La carte arrive bientôt.</p>`;
   bar();}
 
 function bar(){const n=count(),t=total();
