@@ -85,7 +85,7 @@ h2{font-family:var(--serif);font-size:clamp(26px,4vw,32px);letter-spacing:0;marg
 @media (min-width:640px){.cards{grid-template-columns:repeat(3,1fr)}}
 @media (min-width:960px){.cards{grid-template-columns:repeat(4,1fr)}}
 .card{background:var(--surface);border-radius:20px;box-shadow:var(--shadow);overflow:hidden;display:flex;flex-direction:column}
-.card .ph{aspect-ratio:4/3;background:var(--crust);display:flex;align-items:center;justify-content:center;position:relative}
+.card .ph{aspect-ratio:2/1;background:var(--crust);display:flex;align-items:center;justify-content:center;position:relative}
 .card .ph svg{width:46%;height:auto;color:var(--acc);opacity:.8}
 .card .ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .card .bd{padding:12px 14px 14px;display:flex;flex-direction:column;gap:2px;flex:1}
@@ -255,6 +255,8 @@ const ART={
   pain:`<svg viewBox="0 0 120 80" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M8 52c0-22 22-38 52-38s52 16 52 38c0 9-8 14-18 14H26C16 66 8 61 8 52z"/><path d="M34 30l10 14M54 24l10 16M76 26l10 14"/></svg>`,
   special:`<svg viewBox="0 0 120 80" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><ellipse cx="60" cy="44" rx="44" ry="28"/><path d="M38 34c8 4 14 12 16 22M60 24v34M82 34c-8 4-14 12-16 22"/></svg>`,
   focaccia:`<svg viewBox="0 0 120 80" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><rect x="10" y="18" width="100" height="46" rx="10"/><circle cx="32" cy="34" r="3"/><circle cx="56" cy="46" r="3"/><circle cx="80" cy="32" r="3"/><circle cx="94" cy="50" r="3"/><circle cx="40" cy="52" r="3"/><circle cx="68" cy="30" r="2"/></svg>`,
+  mie:`<svg viewBox="0 0 120 80" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M24 66V34c0-12 8-20 20-20h32c12 0 20 8 20 20v32z"/><path d="M16 66h88"/><path d="M44 34v16M60 30v20M76 34v16"/></svg>`,
+  brioche:`<svg viewBox="0 0 120 80" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 66h80"/><path d="M26 66c-6-16 2-30 16-30 2-10 10-16 18-16s16 6 18 16c14 0 22 14 16 30"/><path d="M42 36c4 8 4 20 0 30M78 36c-4 8-4 20 0 30"/></svg>`,
   douceur:`<svg viewBox="0 0 120 80" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M42 66h36l6-34c1-6-4-10-10-10H46c-6 0-11 4-10 10l6 34z"/><path d="M50 22v44M60 22v44M70 22v44"/><path d="M46 22c2-6 8-10 14-10s12 4 14 10"/></svg>`};
 const IC={shop:S('<path d="M3 9l1.5-5h15L21 9"/><path d="M4 9v11h16V9"/><path d="M9 20v-6h6v6"/>'),clock:S('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'),pin:S('<path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>'),cal:S('<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>'),
   hand:S('<path d="M7 11V6a1.5 1.5 0 0 1 3 0v5M10 10V4.5a1.5 1.5 0 0 1 3 0V10M13 10V5.5a1.5 1.5 0 0 1 3 0V12M16 9.5a1.5 1.5 0 0 1 3 0V14a7 7 0 0 1-7 7h-1a6 6 0 0 1-5-2.7L3.5 15a1.5 1.5 0 0 1 2.5-1.7L7 15"/>'),card:S('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18"/>'),leaf:S('<path d="M5 19c0-9 6-14 15-14 0 9-5 15-14 15"/><path d="M5 19l8-8"/>'),check:S('<path d="M5 12l5 5L20 7"/>',36)};
@@ -262,11 +264,11 @@ const IC={shop:S('<path d="M3 9l1.5-5h15L21 9"/><path d="M4 9v11h16V9"/><path d=
 const CATS=[["pain","Pains","Au levain, focaccia comprise",["froment","graine","blesAnciens","fss","seigle","mie","khorasan","epeautre","meteil","chataigne","riz","rugbrod","focaccia"]],
   ["douceur","Douceurs","Brioches et canelés",["brioche","brioPep","canele"]]];
 // Picto de chaque carte (le rayon Pains mélange plusieurs formes)
-const TILEIMG={pain:"img/pains.jpg"};
-const ARTOF={khorasan:"special",epeautre:"special",meteil:"special",chataigne:"special",riz:"special",rugbrod:"special",focaccia:"focaccia"};
+const TILEIMG={};
+const ARTOF={mie:"mie",brioche:"brioche",brioPep:"brioche",khorasan:"special",epeautre:"special",meteil:"special",chataigne:"special",riz:"special",rugbrod:"special",focaccia:"focaccia"};
 const catOf=id=>(CATS.find(c=>c[3].includes(id))||CATS[0])[0];
 // Photos : déposer img/<id>.jpg dans le dépôt puis ajouter l'id ici (ex. "froment")
-const PHOTOS=["froment", "graine", "blesAnciens", "fss", "seigle", "mie", "khorasan", "epeautre", "meteil", "chataigne", "riz", "rugbrod", "focaccia"];
+const PHOTOS=[];
 // Une ligne par produit, sous le nom
 const DESC={froment:"Froment T80 au levain",graine:"Avoine, courge, lin, sarrasin, tournesol",blesAnciens:"Farine de blés anciens",fss:"Froment, seigle et sarrasin",seigle:"Seigle · le vendredi",mie:"Moelleux, au levain",khorasan:"Farine de khorasan",epeautre:"100 % petit épeautre",meteil:"Froment, seigle, noix · le mercredi",chataigne:"Seigle et châtaigne · le jeudi",riz:"Sans gluten · le samedi",rugbrod:"Seigle et grains, à la danoise",focaccia:"Huile d'olive et olives",brioche:"Pur beurre · ven. et sam.",brioPep:"Brioche aux pépites",canele:"Rhum et vanille"};
 const ph=(id)=>PHOTOS.includes(id)?`<img src="img/${id}.jpg" alt="" loading="lazy">`:ART[ARTOF[id]||catOf(id)]||ART.pain;
@@ -347,7 +349,7 @@ function sheet(){const bg=document.querySelector(".sheetbg");if(!bg)return;const
   bg.innerHTML=`<div class="sheet" role="dialog" aria-modal="true" aria-label="Panier"><div class="grab"></div><div class="shd"><h2>Panier</h2><button class="x" data-close aria-label="Fermer">✕</button></div>
     <h4>Retrait</h4><div class="list"><div class="row">${IC.cal}<div class="name"><b>${(t=>t[0].toUpperCase()+t.slice(1))(dayLong(day))}</b><small>34 rue Servan, Paris 11e</small></div></div></div>
     <h4>Produits</h4><div class="list">${items.map(([id,q])=>{const p=shop.products[id];return `<div class="row"><div class="name"><b>${esc(p.name)}</b><small>${eur(q/p.step*p.price)}</small></div><div class="stepper"><button data-dec="${id}" aria-label="Retirer">−</button><output>${qtyTxt(id,q)}</output><button data-inc="${id}" aria-label="Ajouter" ${q+p.step>p.max+1e-9?"disabled":""}>+</button></div></div>`;}).join("")}</div>
-    <h4>Coordonnées</h4><div class="list"><div class="row"><input id="nm" placeholder="Nom" autocomplete="name" value="${esc(me.name||"")}"></div><div class="row"><input id="ph" type="tel" inputmode="tel" placeholder="Téléphone" autocomplete="tel" value="${esc(me.phone||"")}"></div><div class="row"><input id="nt" placeholder="Note (heure de passage…)" maxlength="200" value="${esc(me.note||"")}"></div></div>
+    <h4>Coordonnées</h4><div class="list"><div class="row"><input id="nm" placeholder="Nom" autocomplete="name" value="${esc(me.name||"")}"></div><div class="row"><input id="ph" type="tel" inputmode="tel" placeholder="Téléphone" autocomplete="tel" value="${esc(me.phone||"")}"></div></div>
     ${shop.qonto?`<h4>Paiement</h4><div class="seg"><button data-pay="place" aria-pressed="${pay==="place"}">${IC.shop}Sur place</button><button data-pay="qonto" aria-pressed="${pay==="qonto"}">${IC.card}En ligne</button></div>`:""}
     <div class="err" id="err"></div>
     <button class="go" id="go" ${sending?"disabled":""}><span>${shop.qonto&&pay==="qonto"?"Payer":"Commander"}</span><span>${eur(total())}</span></button>
