@@ -305,7 +305,7 @@ const openItems=d=>{const now=Date.now(),it=((shop.days||{})[d]||{}).items||{};r
 const openDays=()=>Object.keys(shop.days||{}).sort().filter(d=>openItems(d).length);
 const total=()=>Object.entries(cart).reduce((s,[id,q])=>s+(shop.products[id]?q/shop.products[id].step*shop.products[id].price:0),0);
 const count=()=>Object.values(cart).length;
-const qtyTxt=(id,q)=>{if(id!=="focaccia"){const w=Math.floor(q+1e-9),h=q-w>.25;return h?(w||"")+"½":String(w);}const h=Math.round(q/shop.products[id].step),w=Math.floor(h/2);return (w||"")+(h%2?"½":"");};
+const qtyTxt=(id,q)=>{if(id!=="focaccia")return q.toLocaleString("fr-FR",{maximumFractionDigits:1});const h=Math.round(q/shop.products[id].step),w=Math.floor(h/2);return (w||"")+(h%2?"½":"");};
 
 // Habillage fixe
 $("heroArt").innerHTML=`<img src="img/accueil.jpg" alt="Pains au levain Vivant">`;$("aboutArt").innerHTML=`<img src="img/apropos.jpg" alt="Façonnage à la main" loading="lazy">`;
@@ -343,8 +343,7 @@ function bar(){const n=count(),t=total();
   $("bar").hidden=!n||!!view;$("barN").textContent=n;$("barP").textContent=eur(t);}
 
 function step(id,dir){const p=shop.products[id];if(!p)return;
-  // Pains au demi : le premier + ajoute un pain entier
-  const q=!cart[id]&&dir>0&&p.step<1?Math.min(1,p.max):Math.round(((cart[id]||0)+dir*p.step)*1000)/1000;
+  const q=Math.round(((cart[id]||0)+dir*p.step)*1000)/1000;
   if(q<=0)delete cart[id];else if(q<=p.max+1e-9)cart[id]=q;}
 
 document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b||b.closest(".sheet"))return;
