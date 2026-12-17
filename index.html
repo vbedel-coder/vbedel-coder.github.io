@@ -614,9 +614,12 @@ const SDAYS=["Mar","Mer","Jeu","Ven","Sam"], PDAYS=["Mar","Mer","Jeu","Ven"];
 const DAYNAMES={Mar:"mardi",Mer:"mercredi",Jeu:"jeudi",Ven:"vendredi",Sam:"samedi"};
 // Pains en pousse retardée (levain de froment) : faits la veille, donc impossibles le mardi (lundi fermé)
 const NO_MAR={};const blocked=(d,id)=>!!HIDDEN[id]||(d==="Mar"&&!!NO_MAR[id]);
+// Jours où les pains J0 (épeautre, riz, seigle, châtaigne, mie…) sont faits la veille (17/12/2026 : le 24/12, ouverture dès 10 h)
+const VEILLE=["2026-12-24"];
+const veille=sd=>{try{return VEILLE.includes(dateOf(sd));}catch(e){return false;}};
 function prodDay(rule,sd){
   if(rule==="hebdo")return "Mar";
-  if(rule==="J0")return sd==="Sam"?"Ven":sd;
+  if(rule==="J0")return sd==="Sam"?"Ven":veille(sd)?{Mer:"Mar",Jeu:"Mer",Ven:"Jeu"}[sd]||sd:sd;
   return {Mar:"Mar",Mer:"Mar",Jeu:"Mer",Ven:"Jeu",Sam:"Ven"}[sd];
 }
 
