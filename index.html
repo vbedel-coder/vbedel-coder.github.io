@@ -744,10 +744,12 @@ async function initSync(){
 // params.cc = {open, w (semaines ouvertes à la commande), off:{pain:1}, qonto}
 const ccP=()=>params.cc||{},ccW=()=>ccP().w??52;
 const ccOff=id=>!!(ccP().off||{})[id];
-const ccStep=id=>SALE_STEP[id]||1, ccMax=id=>id==="focaccia"?FOC*4:id==="canele"?48:10;
+// Vitrine : demi-pain possible sur les pains au kilo (17/12/2026)
+const CC_HALF=["froment","graine","fss","epeautre","blesAnciens","riz","seigle","chataigne","meteil","khorasan","rugbrod"];
+const ccStep=id=>CC_HALF.includes(id)?.5:SALE_STEP[id]||1, ccMax=id=>id==="focaccia"?FOC*4:id==="canele"?48:10;
 // Poids indicatif (≈) : le pain est vendu à la pièce
 const ccLabel=id=>id==="focaccia"?`½ plaque · ≈ ${num(FOC)} kg`:id==="canele"?"6 pièces":Wv(id)>=.995?`≈ ${num(Wv(id))} kg`:`≈ ${Math.round(Wv(id)*100)*10} g`;
-const ccPrice=id=>Math.round(((id==="focaccia"||id==="canele")?(salePrice(id)||0)*ccStep(id):unitTTC(id))*100)/100;
+const ccPrice=id=>Math.round(((id==="focaccia"||id==="canele")?(salePrice(id)||0)*ccStep(id):unitTTC(id)*(CC_HALF.includes(id)?.5:1))*100)/100;
 // Commande possible jusqu'au jour du retrait à midi (pas d'heure limite liée à la production : la commande ne change pas la production)
 const ccUntil=date=>{const x=parse(date);x.setHours(12,0,0,0);return x;};
 function ccData(){const now=new Date(),today=iso(now),days={},products={};
