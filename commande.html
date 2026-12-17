@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Vivant Boulangerie · pain au levain, Paris 11e</title>
-<meta name="description" content="Boulangerie Vivant, 34 rue Servan, Paris 11e : pains au levain, brioches, focaccia et canelés. Commandez en ligne, retirez en boutique.">
+<meta name="description" content="Boulangerie Vivant, 34 rue Servan, Paris 11e : pains au levain, brioches et canelés. Commandez en ligne, retirez en boutique.">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
 <meta name="theme-color" content="#FFFFFF">
@@ -207,8 +207,8 @@ input::placeholder{color:var(--muted)}
       <div class="art" id="aboutArt"></div>
       <div>
         <p>Vivant a ouvert rue Servan en novembre 2024. Un fournil de quartier, un boulanger, et du levain dans chaque pain.</p>
-        <p class="m">Les farines viennent de moulins : froment T80, blés anciens, petit épeautre, khorasan, seigle, sarrasin. Les pâtes poussent lentement, souvent toute la nuit, et cuisent le matin même. Des pains qui ont du goût et qui se gardent.</p>
-        <p class="m">Chaque jour a son pain : méteil aux noix le mercredi, châtaigne le jeudi, tourte de seigle le vendredi, riz &amp; sarrasin sans gluten le samedi. La brioche sort le vendredi et le samedi.</p>
+        <p class="m">Les farines viennent de moulins : froment T80, blés anciens, petit épeautre, seigle, sarrasin. Les pâtes poussent lentement, souvent toute la nuit, et cuisent le matin même. Des pains qui ont du goût et qui se gardent.</p>
+        <p class="m">Chaque jour a son pain : châtaigne le jeudi, tourte de seigle le vendredi, riz &amp; sarrasin sans gluten le samedi. La brioche sort le vendredi et le samedi.</p>
         <div class="facts"><div><b>2024</b><small>ouverture</small></div><div><b id="fN">15</b><small>recettes</small></div><div><b>1</b><small>boulanger</small></div></div>
       </div>
     </div>
@@ -264,7 +264,7 @@ const ART={
 const IC={shop:S('<path d="M3 9l1.5-5h15L21 9"/><path d="M4 9v11h16V9"/><path d="M9 20v-6h6v6"/>'),clock:S('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'),pin:S('<path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>'),cal:S('<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>'),
   hand:S('<path d="M7 11V6a1.5 1.5 0 0 1 3 0v5M10 10V4.5a1.5 1.5 0 0 1 3 0V10M13 10V5.5a1.5 1.5 0 0 1 3 0V12M16 9.5a1.5 1.5 0 0 1 3 0V14a7 7 0 0 1-7 7h-1a6 6 0 0 1-5-2.7L3.5 15a1.5 1.5 0 0 1 2.5-1.7L7 15"/>'),card:S('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18"/>'),leaf:S('<path d="M5 19c0-9 6-14 15-14 0 9-5 15-14 15"/><path d="M5 19l8-8"/>'),check:S('<path d="M5 12l5 5L20 7"/>',36)};
 // Rayons de la vitrine
-const CATS=[["pain","Pains","Au levain, focaccia comprise",["froment","graine","blesAnciens","fss","seigle","mie","khorasan","epeautre","meteil","chataigne","riz","rugbrod","focaccia"]],
+const CATS=[["pain","Pains","Au levain",["froment","graine","blesAnciens","fss","seigle","mie","khorasan","epeautre","meteil","chataigne","riz","rugbrod","focaccia"]],
   ["douceur","Douceurs","Brioches et canelés",["brioche","brioPep","canele"]]];
 // Picto de chaque carte (le rayon Pains mélange plusieurs formes)
 const TILEIMG={};
@@ -274,6 +274,12 @@ const catOf=id=>(CATS.find(c=>c[3].includes(id))||CATS[0])[0];
 const PHOTOS=[];
 // Encart Fêtes : disparaît après le 31/12/2026
 if(new Date()>new Date(2027,0,1)){for(const i of ["fetes"])$(i)&&$(i).remove();document.querySelectorAll(".fetes2").forEach(e=>e.remove());}
+// Produits retirés de la vitrine
+const HIDE=["meteil","khorasan","focaccia","rugbrod","brioPep"];
+// Prix affiché au kilo (pièce pour les canelés) ; le panier garde le prix réel de chaque pain
+const kg=v=>(Math.round(v*2)/2).toLocaleString("fr-FR",{maximumFractionDigits:2})+" €/kg";
+const prix=p=>{const l=String(p.label||""),pc=l.match(/(\d+)\s*pi[eè]ces?/i);if(pc)return (Math.round(p.price/+pc[1]*100)/100).toLocaleString("fr-FR",{minimumFractionDigits:2})+" € pièce";
+  const g=l.match(/([\d,]+)\s*(kg|g)\b/);if(!g)return eur(p.price);const w=parseFloat(g[1].replace(",","."))*(g[2]==="kg"?1:.001);return w>0?kg(p.price/w):eur(p.price);};
 // Heure limite de retrait pour certains jours (affichée au panier et à la confirmation)
 const AVANT={"2026-12-24":"16 h","2026-12-31":"16 h"};
 const avant=d=>AVANT[d]?` · avant ${AVANT[d]}`:"";
@@ -312,14 +318,14 @@ function render(){
     $("days").innerHTML=`<button class="calb" id="calBtn" aria-label="Calendrier">${S('<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',18)}${parse(day).toLocaleDateString("fr-FR",{month:"short"})}</button>`+near.map(d=>`<button class="chip" data-day="${d}" aria-pressed="${d===day}">${od.indexOf(d)<8?dayShort(d)+(AVANT[d]?` · ${AVANT[d]}`:""):parse(d).toLocaleDateString("fr-FR",{weekday:"short",day:"numeric",month:"short"})}</button>`).join("");
     const sel=$("days").querySelector('[aria-pressed="true"]');if(sel)sel.scrollIntoView({block:"nearest",inline:"nearest"});}
   // Rayons
-  const all=(shop.order||[]).filter(id=>shop.products[id]);
+  const all=(shop.order||[]).filter(id=>shop.products[id]&&!HIDE.includes(id));
   const cats=CATS.map(c=>[...c.slice(0,3),all.filter(id=>catOf(id)===c[0]).sort((a,b)=>ok?ids.includes(b)-ids.includes(a):0)]).filter(c=>c[3].length);
   $("tiles").innerHTML=cats.map(([k,t,s])=>`<a class="tile${TILEIMG[k]?" photo":""}" href="#c-${k}">${TILEIMG[k]?`<img src="${TILEIMG[k]}" alt="" loading="lazy">`:ART[k]}<b>${t}</b><small>${s}</small></a>`).join("")||`<p style="color:var(--muted)">La carte arrive bientôt.</p>`;
   $("fN").textContent=all.length||"15";
   $("cats").innerHTML=cats.map(([k,t,s,list])=>`<section id="c-${k}"><div class="in"><div class="shead"><h2>${t}</h2></div><div class="cards">`+list.map(id=>{
     const p=shop.products[id],q=cart[id]||0,av=ids.includes(id);
     const ctl=!ok?"":!av?`<span class="na">Pas ce jour</span>`:q?`<div class="stepper"><button data-dec="${id}" aria-label="Retirer">−</button><output>${qtyTxt(id,q)}</output><button data-inc="${id}" aria-label="Ajouter" ${q+p.step>p.max+1e-9?"disabled":""}>+</button></div>`:`<button class="add" data-inc="${id}" aria-label="Ajouter ${esc(p.name)}">+</button>`;
-    return `<div class="card${ok&&!av?" off":""}${q?" on":""}"><div class="ph">${ph(id)}</div><div class="bd"><b>${esc(p.name)}</b><small>${esc(DESC[id]||"")}</small><small>${esc(p.label||"")}</small><div class="ft"><span class="pr">${eur(p.price)}</span>${ctl}</div></div></div>`;}).join("")+`</div></div></section>`).join("");
+    return `<div class="card${ok&&!av?" off":""}${q?" on":""}"><div class="ph">${ph(id)}</div><div class="bd"><b>${esc(p.name)}</b><small>${esc(DESC[id]||"")}</small><small>${esc(p.label||"")}</small><div class="ft"><span class="pr">${prix(p)}</span>${ctl}</div></div></div>`;}).join("")+`</div></div></section>`).join("");
   bar();}
 
 function bar(){const n=count(),t=total();
