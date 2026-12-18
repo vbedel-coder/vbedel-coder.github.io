@@ -619,8 +619,12 @@ const NO_MAR={};const blocked=(d,id)=>!!HIDDEN[id]||(d==="Mar"&&!!NO_MAR[id]);
 // Jours où des pains J0 sont faits la veille : null = tous les J0 (17/12/2026 : le 24/12, ouverture dès 10 h) ; liste = ces pains seulement (18/12/2026 : le 31/12, petit épeautre et seigle faits le 30)
 const VEILLE={"2026-12-24":null,"2026-12-31":["epeautre","seigle"]};
 const veille=(sd,id)=>{try{const d=dateOf(sd);if(!(d in VEILLE))return false;const l=VEILLE[d];return !l||!id||l.includes(id);}catch(e){return false;}};
+// Ventes d'une date produites un autre jour de la même semaine, tous pains (18/12/2026 : boutique fermée le 1er/01, la prod du sam. 2/01 est faite le jeu. 31/12)
+const PROD_ON={"2027-01-02":"Jeu"};
+const prodOn=sd=>{try{return PROD_ON[dateOf(sd)]||null;}catch(e){return null;}};
 function prodDay(rule,sd,id){
   if(rule==="hebdo")return "Mar";
+  const po=prodOn(sd);if(po)return po;
   if(rule==="J0")return sd==="Sam"?"Ven":veille(sd,id)?{Mer:"Mar",Jeu:"Mer",Ven:"Jeu"}[sd]||sd:sd;
   return {Mar:"Mar",Mer:"Mar",Jeu:"Mer",Ven:"Jeu",Sam:"Ven"}[sd];
 }
