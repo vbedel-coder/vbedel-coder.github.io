@@ -802,7 +802,7 @@ const shop=(d,id)=>blocked(d,id)?0:shop1(d,id);
 const shop1=(d,id)=>shopAt1(dateOf(d),id);
 const shopAt=(date,id)=>blocked(wdOf(date),id)?0:shopAt1(date,id);
 // Fermetures annoncées par Vincent (boutique et production à 0, comme un jour « Magasin fermé »)
-const CLOSE=[["2026-12-25","2026-12-30"],["2027-01-03","2027-01-04"]];
+const CLOSE=[["2026-12-25","2026-12-30"],["2027-01-01","2027-01-01"],["2027-01-03","2027-01-04"]];
 const isClosed=date=>!!((typeof ca!=="undefined"&&ca[date])||{}).closed||CLOSE.some(([a,z])=>date>=a&&date<=z);
 const shopAt1=(date,id)=>{if(isClosed(date))return 0;const v=rawAt(date,id);return (id==="focaccia"?snapF(v,date):v)+dqAt(date,id);};
 // Pains en direct vendus en plus de la pousse retardée (mer, jeu, ven ; le mardi tout est déjà en direct)
