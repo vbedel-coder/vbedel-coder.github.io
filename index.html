@@ -614,12 +614,12 @@ const SDAYS=["Mar","Mer","Jeu","Ven","Sam"], PDAYS=["Mar","Mer","Jeu","Ven"];
 const DAYNAMES={Mar:"mardi",Mer:"mercredi",Jeu:"jeudi",Ven:"vendredi",Sam:"samedi"};
 // Pains en pousse retardée (levain de froment) : faits la veille, donc impossibles le mardi (lundi fermé)
 const NO_MAR={};const blocked=(d,id)=>!!HIDDEN[id]||(d==="Mar"&&!!NO_MAR[id]);
-// Jours où les pains J0 (épeautre, riz, seigle, châtaigne, mie…) sont faits la veille (17/12/2026 : le 24/12, ouverture dès 10 h)
-const VEILLE=["2026-12-24"];
-const veille=sd=>{try{return VEILLE.includes(dateOf(sd));}catch(e){return false;}};
-function prodDay(rule,sd){
+// Jours où des pains J0 sont faits la veille : null = tous les J0 (17/12/2026 : le 24/12, ouverture dès 10 h) ; liste = ces pains seulement (18/12/2026 : le 31/12, petit épeautre et seigle faits le 30)
+const VEILLE={"2026-12-24":null,"2026-12-31":["epeautre","seigle"]};
+const veille=(sd,id)=>{try{const d=dateOf(sd);if(!(d in VEILLE))return false;const l=VEILLE[d];return !l||!id||l.includes(id);}catch(e){return false;}};
+function prodDay(rule,sd,id){
   if(rule==="hebdo")return "Mar";
-  if(rule==="J0")return sd==="Sam"?"Ven":veille(sd)?{Mer:"Mar",Jeu:"Mer",Ven:"Jeu"}[sd]||sd:sd;
+  if(rule==="J0")return sd==="Sam"?"Ven":veille(sd,id)?{Mer:"Mar",Jeu:"Mer",Ven:"Jeu"}[sd]||sd:sd;
   return {Mar:"Mar",Mer:"Mar",Jeu:"Mer",Ven:"Jeu",Sam:"Ven"}[sd];
 }
 
@@ -938,7 +938,7 @@ const ingPrice=name=>{const o=(params.price||{})[name];if(o!==undefined)return o
   return PRICE0[name]??null;};
 const batchSize=id=>((params.batch||{})[id])||BATCH[id];
 function batchPlan(id){const size=batchSize(id);let stock=0;const out={};
-  PDAYS.forEach(pd=>{const sds=SDAYS.filter(sd=>prodDay(RULE[id],sd)===pd);
+  PDAYS.forEach(pd=>{const sds=SDAYS.filter(sd=>prodDay(RULE[id],sd,id)===pd);
     const from=sds.map(sd=>[sd,sale(sd,id),proBy(dateOf(sd),id)]).filter(x=>x[1]);
     const need=from.reduce((s,x)=>s+x[1],0),start=stock;
     const b=need>stock?Math.ceil((need-stock)/size-1e-9):0;stock=stock+b*size-need;
@@ -995,7 +995,7 @@ function production(pd){
   const out={};
   P.filter(([id])=>!BATCH[id]).forEach(([id,rule])=>SDAYS.forEach(sd=>{let v=sale(sd,id);
     const dq=dqAt(dateOf(sd),id);if(dq&&sd===pd){(out[id+"D"]=out[id+"D"]||{q:0,from:[]});out[id+"D"].q+=dq;out[id+"D"].from.push([sd,dq,[]]);}
-    v-=dq;if(v&&prodDay(rule,sd)===pd){const q=(TO_PROD[id]||(x=>x))(v,dateOf(sd)),o=DIRECT[id]&&pd===sd?id+"D":id;(out[o]=out[o]||{q:0,from:[]});out[o].q+=q;out[o].from.push([sd,v,proBy(dateOf(sd),id)]);}}));
+    v-=dq;if(v&&prodDay(rule,sd,id)===pd){const q=(TO_PROD[id]||(x=>x))(v,dateOf(sd)),o=DIRECT[id]&&pd===sd?id+"D":id;(out[o]=out[o]||{q:0,from:[]});out[o].q+=q;out[o].from.push([sd,v,proBy(dateOf(sd),id)]);}}));
   Object.keys(BATCH).forEach(id=>{const b=batchPlan(id)[pd];if(b.need>0||b.q>0)out[id]={q:b.q,from:b.from,batch:b};});
   // Ajouts : par jour de semaine (pains hors ventes, chaque semaine) ou à la date (pain vendu fait un autre jour, une seule fois)
   [extras[pd],extras[dateOf(pd)]].forEach(x=>Object.entries(x||{}).forEach(([id,v])=>{if(v)(out[id]=out[id]||{q:0,from:[]}).q+=v,out[id].extra=v;}));
@@ -1042,7 +1042,7 @@ function renderSales(){
     el.querySelectorAll("[data-price]").forEach(b=>b.onclick=e=>{e.stopPropagation();const id=b.dataset.price;ask(`Prix ${R[id].name} (${PUNIT(id)})`,fmtIn(salePrice(id)??0,1)).then(n=>{if(n==null)return;const v=+String(n).replace(",",".").replace(/\s/g,"");if(!isFinite(v)||v<0)return;setP("sale",id,"",v);save();renderSales();});});return;}
   if(dateOf(sday).slice(5)==="11-11")el.insertAdjacentHTML("beforeend",`<div class="row n11"><div class="name"><b>↑ 11 novembre</b><small>ne pas réduire · plus de pain qu'en 2026</small></div></div>`);
   pIds().map(id=>[id,RULE[id]]).forEach(([id,rule])=>{
-    const dqv=dqAt(dateOf(sday),id),v=shop(sday,id)-dqv,pd=prodDay(rule,sday),tv=shopType(sday,id,dateOf(sday));
+    const dqv=dqAt(dateOf(sday),id),v=shop(sday,id)-dqv,pd=prodDay(rule,sday,id),tv=shopType(sday,id,dateOf(sday));
     const row=document.createElement("div");row.className="row"+(v?"":" off");
     const when=pd===sday?"produit le jour même":"produit "+DAYNAMES[pd];
     const caTxt=x=>x&&unitTTC(id)?` · <b>${Math.round(x*unitTTC(id))} €</b>`:"";
@@ -1254,7 +1254,7 @@ function renderPro(){
   const ids=cIds(c,date);
   if(!ids.length)el.innerHTML=`<div class="row"><div class="name"><b>Pas de livraison ${dl}</b><small>Ajoute un produit si ${c.name} commande ce jour-là.</small></div></div>`;
   ids.forEach(id=>{
-    const v=cq(c,date,id),t=ctype(c,date,id),pd=prodDay(RULE[id],oday),changed=Math.abs(v-t)>.001,foc=id==="focaccia";
+    const v=cq(c,date,id),t=ctype(c,date,id),pd=prodDay(RULE[id],oday,id),changed=Math.abs(v-t)>.001,foc=id==="focaccia";
     const row=document.createElement("div");row.className="row"+(v?"":" off");
     if(blocked(oday,id)){row.className="row off";row.innerHTML=`<div class="name"><b>${R[id].name}</b><small>pas le mardi</small></div>`;el.appendChild(row);return;}
     row.innerHTML=`<div class="name"><b>${R[id].name}</b><small>${foc?"en kg · ":""}${v?"produit "+(pd===oday?"le jour même":DAYNAMES[pd]):"pas livré"}</small></div>`;
