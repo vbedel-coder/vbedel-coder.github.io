@@ -5,6 +5,112 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Vivant Boulangerie · pain au levain, Paris 11e</title>
 <meta name="description" content="Boulangerie Vivant, 34 rue Servan, Paris 11e : pains au levain, brioches et canelés. Commandez en ligne, retirez en boutique.">
+<!--
+  Balises SEO à insérer dans le <head> de commande.html,
+  juste après la balise <meta name="description" ...> existante.
+  Quand le domaine boulangerievivant.fr sera actif, remplacer
+  https://vbedel-coder.github.io par https://boulangerievivant.fr
+  dans canonical, og:url, og:image et le JSON-LD (url, image, @id).
+  Penser aussi à mettre à jour les horaires spéciaux des fêtes
+  chaque année (specialOpeningHoursSpecification), ou les retirer
+  après le 31 décembre.
+-->
+<link rel="canonical" href="https://vbedel-coder.github.io/commande.html">
+<meta name="robots" content="index, follow">
+<meta name="geo.region" content="FR-75">
+<meta name="geo.placename" content="Paris">
+<meta name="geo.position" content="48.861473;2.382802">
+<meta name="ICBM" content="48.861473, 2.382802">
+
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Boulangerie Vivant">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:title" content="Vivant Boulangerie · pain au levain, Paris 11e">
+<meta property="og:description" content="Boulangerie Vivant, 34 rue Servan, Paris 11e : pains au levain, brioches et canelés. Commandez en ligne, retirez en boutique.">
+<meta property="og:url" content="https://vbedel-coder.github.io/commande.html">
+<meta property="og:image" content="https://vbedel-coder.github.io/img/accueil.jpg">
+<meta property="og:image:alt" content="Pains au levain de la Boulangerie Vivant, Paris 11e">
+
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Vivant Boulangerie · pain au levain, Paris 11e">
+<meta name="twitter:description" content="Boulangerie Vivant, 34 rue Servan, Paris 11e : pains au levain, brioches et canelés. Commandez en ligne, retirez en boutique.">
+<meta name="twitter:image" content="https://vbedel-coder.github.io/img/accueil.jpg">
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Bakery",
+  "@id": "https://vbedel-coder.github.io/commande.html#boulangerie",
+  "name": "Boulangerie Vivant",
+  "alternateName": "Vivant Boulangerie",
+  "description": "Boulangerie artisanale à Paris 11e : pain au levain naturel, farines biologiques et paysannes, brioches et canelés. Commande en ligne, retrait en boutique.",
+  "url": "https://vbedel-coder.github.io/commande.html",
+  "image": "https://vbedel-coder.github.io/img/accueil.jpg",
+  "logo": "https://vbedel-coder.github.io/icon-512.png",
+  "priceRange": "€",
+  "currenciesAccepted": "EUR",
+  "servesCuisine": "Boulangerie",
+  "address": {
+    "@type": "PostalAddress",
+    "streetAddress": "34 rue Servan",
+    "addressLocality": "Paris",
+    "postalCode": "75011",
+    "addressCountry": "FR"
+  },
+  "geo": {
+    "@type": "GeoCoordinates",
+    "latitude": 48.861473,
+    "longitude": 2.382802
+  },
+  "hasMap": "https://www.google.com/maps/search/?api=1&query=Boulangerie+Vivant+34+rue+Servan+75011+Paris",
+  "sameAs": [
+    "https://www.instagram.com/vivant_boulangerie/"
+  ],
+  "openingHoursSpecification": [
+    {
+      "@type": "OpeningHoursSpecification",
+      "dayOfWeek": "Tuesday",
+      "opens": "16:00",
+      "closes": "19:30"
+    },
+    {
+      "@type": "OpeningHoursSpecification",
+      "dayOfWeek": ["Wednesday", "Thursday", "Friday"],
+      "opens": "12:00",
+      "closes": "19:30"
+    },
+    {
+      "@type": "OpeningHoursSpecification",
+      "dayOfWeek": "Saturday",
+      "opens": "10:00",
+      "closes": "13:30"
+    }
+  ],
+  "specialOpeningHoursSpecification": [
+    {
+      "@type": "OpeningHoursSpecification",
+      "validFrom": "2026-12-24",
+      "validThrough": "2026-12-24",
+      "opens": "10:00",
+      "closes": "16:00"
+    },
+    {
+      "@type": "OpeningHoursSpecification",
+      "validFrom": "2026-12-25",
+      "validThrough": "2026-12-30",
+      "opens": "00:00",
+      "closes": "00:00"
+    },
+    {
+      "@type": "OpeningHoursSpecification",
+      "validFrom": "2026-12-31",
+      "validThrough": "2026-12-31",
+      "opens": "10:00",
+      "closes": "16:00"
+    }
+  ]
+}
+</script>
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
 <meta name="theme-color" content="#FFFFFF">
