@@ -1,5 +1,4 @@
 # Boulangerie Vivant — robots.txt
-# À placer à la racine du dépôt (vbedel-coder.github.io/robots.txt)
 # Ne PAS bloquer /index.html ni /compta.html ici : Google doit pouvoir
 # les crawler pour voir leur balise meta noindex et les désindexer.
 # Bloquer dans robots.txt empêcherait la désindexation.
@@ -9,4 +8,4 @@ Allow: /commande.html
 Allow: /c/
 Allow: /img/
 
-Sitemap: https://vbedel-coder.github.io/sitemap.xml
+Sitemap: https://boulangerievivant.fr/sitemap.xml
