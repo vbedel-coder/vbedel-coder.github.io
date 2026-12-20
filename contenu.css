@@ -6,7 +6,15 @@ a{color:var(--acc)}
 .in{max-width:1040px;margin:0 auto;padding:0 max(20px,env(safe-area-inset-left,0px))}
 .top{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--bg) 82%,transparent);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top,0px)}
 .top .in{display:flex;align-items:center;gap:10px;height:56px}
-.brand{display:flex;align-items:baseline;gap:8px;text-decoration:none;color:var(--ink);font-family:var(--serif);font-weight:700;font-size:26px;line-height:1}
+.brand{display:flex;align-items:baseline;gap:8px;text-decoration:none;color:var(--ink);font-family:var(--serif);font-weight:700;font-size:30px;line-height:1}
+.nav{display:none;gap:22px;margin-left:24px}
+.nav a{color:var(--ink);text-decoration:none;font-size:15px;font-weight:600;opacity:.8}
+.nav a:hover{opacity:1;color:var(--acc)}
+@media (min-width:860px){.nav{display:flex}.subnav{display:none}}
+.subnav{border-bottom:1px solid var(--line)}
+.subnav .in{display:flex;gap:18px;overflow-x:auto;scrollbar-width:none;padding-top:10px;padding-bottom:10px}
+.subnav .in::-webkit-scrollbar{display:none}
+.subnav a{flex:0 0 auto;color:var(--ink);text-decoration:none;font-size:15px;font-weight:600;opacity:.8}
 .brand small{font-size:10px;letter-spacing:.12em;color:var(--acc);text-transform:uppercase}
 .sp{flex:1}
 .cta{display:inline-flex;align-items:center;border-radius:22px;padding:12px 22px;background:var(--wheat);color:var(--ink);font-weight:600;text-decoration:none}
