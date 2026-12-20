@@ -602,7 +602,7 @@ const APX=id=>id==="focaccia"?"≈ ":"";
 const lotLb=(p,n)=>n<1?Math.round(n*1000)+" g":n+" pièce"+(n>1?"s":"");
 const lotsHtml=(id,q)=>{const p=shop.products[id],ok=tiersOk(id)||[],ks=Object.keys(p.tiers).map(Number).sort((a,b)=>a-b);let sel=msel[id];if(!ok.includes(sel))sel=msel[id]=ok.includes(q)?q:ok[0];
   return `<div class="lots" style="grid-template-columns:repeat(${ks.length},1fr)">${ks.map(n=>{const on=sel===n,dis=!ok.includes(n),r=p.tiers["1"]?Math.round((1-p.tiers[n]/(n*p.tiers["1"]))*100):0,lb=n<1?Math.round(n*1000)+" g":n;
-  return `<button data-mk="${id}:l:${n}" aria-pressed="${on}" ${dis?"disabled":""}><b>${lb}</b><span>${APX(id)}${eur(+p.tiers[n])}</span>${p.names&&p.names[n]?`<small>${esc(p.names[n])}</small>`:""}${r>0?`<em>−${r} %</em>`:""}${dis?`<small>la veille</small>`:""}</button>`;}).join("")}</div>
+  return `<button data-mk="${id}:l:${n}" aria-pressed="${on}" ${dis?"disabled":""}><b>${lb}</b><span>${APX(id)}${eur(+p.tiers[n])}</span>${r>0?`<em>−${r} %</em>`:""}${dis?`<small>la veille</small>`:""}</button>`;}).join("")}</div>
   <div class="madd"><button class="mgo" data-mk="${id}:add:1" ${sel==null||sel===q?"disabled":""}>${q&&sel!==q?"Remplacer":"Ajouter"} · ${APX(id)}${eur(sel!=null?+p.tiers[sel]:0)}</button></div>
   ${q?`<div class="mtot"><span>Au panier : ${lotLb(p,q)} · <b>${APX(id)}${eur(lineP(id,q))}</b></span><button data-mk="${id}:clr:1">Retirer</button></div>`:""}`;};
 const plainHtml=(id,q)=>{const p=shop.products[id],n=mq[id]||1,room=Math.floor((p.max-q)/p.step+1e-9);
