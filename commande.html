@@ -585,14 +585,21 @@ const fabTxt=id=>{if(FAB[id])return FAB[id];const n=Array(7).fill(0),t=Array(7).
   const l=ws.map(w=>JOURS[w]);const x=l.length>1?l.slice(0,-1).join(", ")+" et "+l[l.length-1]:l[0];return x[0].toUpperCase()+x.slice(1);};
 const nextFab=(id,from)=>Object.keys(shop.days||{}).sort().find(d=>d>from&&openItems(d).includes(id));
 const REM=q=>{const p=shop.products.canele;return p&&p.tiers?Math.round((1-p.tiers[q]/(q*p.tiers["1"]))*100):0;};
-const lotsHtml=(id,q)=>{const p=shop.products[id],ok=tiersOk(id)||[];return `<div class="lots" style="grid-template-columns:repeat(${Object.keys(p.tiers).length},1fr)">${Object.keys(p.tiers).map(Number).sort((a,b)=>a-b).map(n=>{const on=q===n,dis=!ok.includes(n),r=p.tiers["1"]?Math.round((1-p.tiers[n]/(n*p.tiers["1"]))*100):0,lb=n<1?Math.round(n*1000)+" g":n;
-  return `<button data-lot="${id}:${n}" aria-pressed="${on}" ${dis?"disabled":""}><b>${lb}</b><span>${eur(+p.tiers[n])}</span>${p.names&&p.names[n]?`<small>${esc(p.names[n])}</small>`:""}${r>0?`<em>−${r} %</em>`:""}${dis?`<small>la veille</small>`:""}</button>`;}).join("")}</div>`;};
+let msel={},mq={};
+const lotLb=(p,n)=>n<1?Math.round(n*1000)+" g":n+" pièce"+(n>1?"s":"");
+const lotsHtml=(id,q)=>{const p=shop.products[id],ok=tiersOk(id)||[],ks=Object.keys(p.tiers).map(Number).sort((a,b)=>a-b);let sel=msel[id];if(!ok.includes(sel))sel=msel[id]=ok.includes(q)?q:ok[0];
+  return `<div class="lots" style="grid-template-columns:repeat(${ks.length},1fr)">${ks.map(n=>{const on=sel===n,dis=!ok.includes(n),r=p.tiers["1"]?Math.round((1-p.tiers[n]/(n*p.tiers["1"]))*100):0,lb=n<1?Math.round(n*1000)+" g":n;
+  return `<button data-mk="${id}:l:${n}" aria-pressed="${on}" ${dis?"disabled":""}><b>${lb}</b><span>${eur(+p.tiers[n])}</span>${p.names&&p.names[n]?`<small>${esc(p.names[n])}</small>`:""}${r>0?`<em>−${r} %</em>`:""}${dis?`<small>la veille</small>`:""}</button>`;}).join("")}</div>
+  <div class="madd"><button class="mgo" data-mk="${id}:add:1" ${sel==null||sel===q?"disabled":""}>${q&&sel!==q?"Remplacer":"Ajouter"} · ${eur(sel!=null?+p.tiers[sel]:0)}</button></div>
+  ${q?`<div class="mtot"><span>Au panier : ${lotLb(p,q)} · <b>${eur(lineP(id,q))}</b></span><button data-mk="${id}:clr:1">Retirer</button></div>`:""}`;};
+const plainHtml=(id,q)=>{const p=shop.products[id],n=mq[id]||1,room=Math.floor((p.max-q)/p.step+1e-9);
+  return `<div class="madd"><div class="mqty"><button data-mk="${id}:q:-1" aria-label="Moins" ${n<=1?"disabled":""}>−</button><output>${n}</output><button data-mk="${id}:q:1" aria-label="Plus" ${n>=room?"disabled":""}>+</button></div><button class="mgo" data-mk="${id}:add:1" ${room<1?"disabled":""}>Ajouter · ${eur(n*p.price)}</button></div>
+  ${q?`<div class="mtot"><span>Au panier : ${qtyTxt(id,q)} ${id==="mie"?"pain":"pièce"}${q>1?"s":""} · <b>${eur(lineP(id,q))}</b></span><button data-mk="${id}:clr:1">Retirer</button></div>`:""}`;};
 
 // Pains au kilo : miche entière / demi-pain en dessins (style gravure choisi par Vincent le 20/12/2026)
 const isM=id=>{const p=shop.products[id];return p&&!p.tiers&&p.step===.5;};
 const wTxt=(p,f)=>{const g=String(p.label||"").match(/([\d,]+)\s*(kg|g)\b/);if(!g)return "";const w=parseFloat(g[1].replace(",","."))*(g[2]==="kg"?1000:1)*f;return "≈ "+(w>=995?(Math.round(w/100)/10).toLocaleString("fr-FR")+" kg":Math.round(w/10)*10+" g");};
 const MICO={pEnt:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="13" rx="9" ry="7"/><path d="M8 10.5c2 1.5 6 1.5 8 0"/></svg>`,pDemi:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="13" rx="9" ry="7"/><path d="M12 6v14"/></svg>`,pBrE:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 13h18l-2 7H5z"/><circle cx="6.5" cy="10" r="3"/><circle cx="12" cy="10" r="3"/><circle cx="17.5" cy="10" r="3"/></svg>`,pBrH:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 13h12l-1.5 7h-9z"/><circle cx="9.2" cy="10" r="3"/><circle cx="14.8" cy="10" r="3"/></svg>`};
-let msel={},mq={};
 const micheHtml=(id,q)=>{const BR=id==="brioche",p=shop.products[id],k=msel[id]||"e",n=mq[id]||1,u=k==="e"?1:.5,pr=n*u/p.step*p.price,room=Math.floor((p.max-q)/u+1e-9);
   const box=(kk,ic,lbl,wt)=>`<button class="mbt" data-mk="${id}:s:${kk}" aria-pressed="${k===kk}">${MICO[ic]}<b>${lbl}</b><span>${wt}</span></button>`;
   const e=Math.floor(q+1e-9),h=q-e>.1;
@@ -631,8 +638,8 @@ function render(){
   $("fN").textContent=all.length||"15";
   $("cats").innerHTML=list.map(id=>{
     const p=shop.products[id],q=cart[id]||0,av=ids.includes(id);
-    const nx=ok&&!av?nextFab(id,day||""):null,ctl=!ok?"":!av?`<span class="na">${nx?"Prochain : "+dayShort(nx):"Pas ce jour"}</span>`:p.tiers||isM(id)?"":q?`<div class="stepper"><button data-dec="${id}" aria-label="Retirer">−</button><output>${qtyTxt(id,q)}</output><button data-inc="${id}" aria-label="Ajouter" ${canInc(id,q)?"":"disabled"}>+</button></div>`:`<button class="add" data-inc="${id}" aria-label="Ajouter ${esc(p.name)}">+</button>`;
-    return `<div class="card${ok&&!av?" off":""}${q?" on":""}"><div class="bd">${id==="froment"?`<span class="best">Meilleure vente</span>`:""}<b>${esc(p.name)}</b><small>${esc(DESC[id]||"")}</small>${(p.tiers||isM(id))&&ok&&av?"":`<small>${esc(p.label||"")}</small>`}${fabTxt(id)?`<small class="fab">Disponible : ${fabTxt(id).replace(/^./,c=>c.toLowerCase())}</small>`:""}<div class="ft"><span class="pr">${prix(p)}</span>${ctl}</div>${p.tiers&&ok&&av?lotsHtml(id,q):""}${isM(id)&&ok&&av?micheHtml(id,q):""}</div></div>`;}).join("")||`<p style="color:var(--muted)">La carte arrive bientôt.</p>`;
+    const nx=ok&&!av?nextFab(id,day||""):null,ctl=!ok?"":!av?`<span class="na">${nx?"Prochain : "+dayShort(nx):"Pas ce jour"}</span>`:true?"":q?`<div class="stepper"><button data-dec="${id}" aria-label="Retirer">−</button><output>${qtyTxt(id,q)}</output><button data-inc="${id}" aria-label="Ajouter" ${canInc(id,q)?"":"disabled"}>+</button></div>`:`<button class="add" data-inc="${id}" aria-label="Ajouter ${esc(p.name)}">+</button>`;
+    return `<div class="card${ok&&!av?" off":""}${q?" on":""}"><div class="bd">${id==="froment"?`<span class="best">Meilleure vente</span>`:""}<b>${esc(p.name)}</b><small>${esc(DESC[id]||"")}</small>${(p.tiers||isM(id))&&ok&&av?"":`<small>${esc(p.label||"")}</small>`}${fabTxt(id)?`<small class="fab">Disponible : ${fabTxt(id).replace(/^./,c=>c.toLowerCase())}</small>`:""}<div class="ft"><span class="pr">${prix(p)}</span>${ctl}</div>${ok&&av?(p.tiers?lotsHtml(id,q):isM(id)?micheHtml(id,q):plainHtml(id,q)):""}</div></div>`;}).join("")||`<p style="color:var(--muted)">La carte arrive bientôt.</p>`;
   bar();}
 
 function bar(){const n=count(),t=total();
@@ -647,7 +654,7 @@ function step(id,dir){const p=shop.products[id];if(!p)return;
 
 document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b||b.closest(".sheet"))return;
   if(b.dataset.day){day=b.dataset.day;render();return;}
-  if(b.dataset.mk){const [mid,act,v]=b.dataset.mk.split(":"),p=shop.products[mid];if(act==="s"){msel[mid]=v;mq[mid]=1;}else if(act==="q")mq[mid]=Math.max(1,(mq[mid]||1)+ +v);else if(act==="clr")delete cart[mid];else{const u=(msel[mid]||"e")==="e"?1:.5,nq=Math.round(((cart[mid]||0)+(mq[mid]||1)*u)*2)/2;if(nq<=p.max+1e-9){cart[mid]=nq;mq[mid]=1;}}render();return;}
+  if(b.dataset.mk){const [mid,act,v]=b.dataset.mk.split(":"),p=shop.products[mid];if(act==="s"){msel[mid]=v;mq[mid]=1;}else if(act==="l")msel[mid]=+v;else if(act==="q")mq[mid]=Math.max(1,(mq[mid]||1)+ +v);else if(act==="clr")delete cart[mid];else if(p.tiers){if(msel[mid]!=null)cart[mid]=msel[mid];}else if(!isM(mid)){const nq=Math.round(((cart[mid]||0)+(mq[mid]||1)*p.step)*1000)/1000;if(nq<=p.max+1e-9){cart[mid]=nq;mq[mid]=1;}}else{const u=(msel[mid]||"e")==="e"?1:.5,nq=Math.round(((cart[mid]||0)+(mq[mid]||1)*u)*2)/2;if(nq<=p.max+1e-9){cart[mid]=nq;mq[mid]=1;}}render();return;}
   if(b.dataset.lot){const [lid,n]=b.dataset.lot.split(":");if(cart[lid]===+n)delete cart[lid];else cart[lid]=+n;render();return;}
   const id=b.dataset.inc||b.dataset.dec;if(id){step(id,b.dataset.inc?1:-1);render();return;}
   if(b.id==="bag"||b.id==="barBtn")openCart();
