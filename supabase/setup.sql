@@ -77,8 +77,15 @@ begin
     pr:=s->'products'->k;
     if pr is null or d->'items'->>k is null then raise exception 'produit'; end if;
     if now() > (d->'items'->>k)::timestamptz then raise exception 'tard'; end if;
-    if q>(pr->>'max')::numeric or abs(q/(pr->>'step')::numeric-round(q/(pr->>'step')::numeric))>0.001 then raise exception 'quantite'; end if;
-    clean:=clean||jsonb_build_object(k,q); tot:=tot+q/(pr->>'step')::numeric*(pr->>'price')::numeric; n:=n+1;
+    if pr ? 'tiers' then
+      -- Prix par lots (canelés) : seules les quantités de la grille, certains lots à commander au plus tard la veille
+      if q<>round(q) or pr->'tiers'->>(q::int::text) is null then raise exception 'quantite'; end if;
+      if coalesce(pr->'early','[]'::jsonb) @> to_jsonb(q::int) and now() >= (p_pickup::timestamp at time zone 'Europe/Paris') then raise exception 'veille'; end if;
+      clean:=clean||jsonb_build_object(k,q); tot:=tot+(pr->'tiers'->>(q::int::text))::numeric; n:=n+1;
+    else
+      if q>(pr->>'max')::numeric or abs(q/(pr->>'step')::numeric-round(q/(pr->>'step')::numeric))>0.001 then raise exception 'quantite'; end if;
+      clean:=clean||jsonb_build_object(k,q); tot:=tot+q/(pr->>'step')::numeric*(pr->>'price')::numeric; n:=n+1;
+    end if;
   end loop;
   if n=0 then raise exception 'vide'; end if;
   -- Pas plus de 3 commandes par téléphone et par jour de retrait
