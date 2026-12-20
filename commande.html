@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Vivant Boulangerie · pain au levain, Paris 11e</title>
-<meta name="description" content="Boulangerie Vivant, 34 rue Servan, Paris 11e : pains au levain, brioches et canelés. Commandez en ligne, retirez en boutique.">
+<title>Vivant Boulangerie · pain au levain bio, Paris 11e · Click &amp; collect</title>
+<meta name="description" content="Boulangerie Vivant, 34 rue Servan, Paris 11e : pains au levain bio, brioches et canelés. Click &amp; collect : commandez en ligne, retirez en boutique.">
 <!--
   Balises SEO à insérer dans le <head> de commande.html,
   juste après la balise <meta name="description" ...> existante.
@@ -23,14 +23,14 @@
 <meta property="og:site_name" content="Boulangerie Vivant">
 <meta property="og:locale" content="fr_FR">
 <meta property="og:title" content="Vivant Boulangerie · pain au levain, Paris 11e">
-<meta property="og:description" content="Boulangerie Vivant, 34 rue Servan, Paris 11e : pains au levain, brioches et canelés. Commandez en ligne, retirez en boutique.">
+<meta property="og:description" content="Boulangerie Vivant, 34 rue Servan, Paris 11e : pains au levain bio, brioches et canelés. Click &amp; collect : commandez en ligne, retirez en boutique.">
 <meta property="og:url" content="https://boulangerievivant.fr/commande.html">
 <meta property="og:image" content="https://boulangerievivant.fr/img/accueil.jpg">
 <meta property="og:image:alt" content="Pains au levain de la Boulangerie Vivant, Paris 11e">
 
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Vivant Boulangerie · pain au levain, Paris 11e">
-<meta name="twitter:description" content="Boulangerie Vivant, 34 rue Servan, Paris 11e : pains au levain, brioches et canelés. Commandez en ligne, retirez en boutique.">
+<meta name="twitter:description" content="Boulangerie Vivant, 34 rue Servan, Paris 11e : pains au levain bio, brioches et canelés. Click &amp; collect : commandez en ligne, retirez en boutique.">
 <meta name="twitter:image" content="https://boulangerievivant.fr/img/accueil.jpg">
 
 <script type="application/ld+json">
@@ -40,7 +40,7 @@
   "@id": "https://boulangerievivant.fr/commande.html#boulangerie",
   "name": "Boulangerie Vivant",
   "alternateName": "Vivant Boulangerie",
-  "description": "Boulangerie artisanale à Paris 11e : pain au levain naturel, farines biologiques et paysannes, brioches et canelés. Commande en ligne, retrait en boutique.",
+  "description": "Boulangerie artisanale à Paris 11e : pain au levain naturel, farines biologiques et paysannes, sans conservateur ni additif. Click & collect : commande en ligne, retrait en boutique.",
   "url": "https://boulangerievivant.fr/commande.html",
   "image": "https://boulangerievivant.fr/img/accueil.jpg",
   "logo": "https://boulangerievivant.fr/icon-512.png",
@@ -233,6 +233,13 @@ h2{font-family:var(--serif);font-size:clamp(26px,4vw,32px);letter-spacing:0;marg
 .na{font-size:12px;color:var(--muted)}
 /* Retrait, à propos, boutique */
 .duo{display:grid;gap:12px}
+.pts3{display:grid;gap:12px}
+@media (min-width:640px){.pts3{grid-template-columns:repeat(2,1fr)}}
+@media (min-width:960px){.pts3{grid-template-columns:repeat(3,1fr)}}
+.pts3>div{background:var(--crust);border-radius:20px;padding:18px 20px}
+.pts3 h3{margin:0 0 4px;font-size:18px;letter-spacing:-.01em}
+.pts3 p{margin:0;color:var(--muted);font-size:15px}
+.best{display:inline-block;align-self:flex-start;background:var(--ink);color:var(--wheat);font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;border-radius:8px;padding:3px 8px;margin-bottom:4px}
 @media (min-width:760px){.duo{grid-template-columns:1fr 1fr}}
 .panel{background:var(--surface);border-radius:22px;box-shadow:var(--shadow);padding:24px}
 .panel .ic{width:44px;height:44px;border-radius:12px;background:var(--acc-soft);color:var(--acc);display:flex;align-items:center;justify-content:center;margin-bottom:12px}
@@ -322,9 +329,22 @@ input::placeholder{color:var(--muted)}
 
   <section id="retrait"><div class="in">
     <div class="duo">
-      <div class="panel"><div class="ic" data-ic="shop"></div><h3>Retrait en boutique</h3><p>Choisissez votre jour, votre pain est mis de côté. Vous passez le prendre aux heures d'ouverture, et vous réglez <span id="payTxt">sur place</span>.</p></div>
+      <div class="panel"><div class="ic" data-ic="shop"></div><h3>Click &amp; collect</h3><p>Commandez en ligne, retirez en boutique. Choisissez votre jour, votre pain est mis de côté. Vous passez le prendre aux heures d'ouverture, et vous réglez <span id="payTxt">sur place</span>.</p></div>
       <div class="panel"><div class="ic" data-ic="clock"></div><h3>Façonné à la main</h3><p>Levain naturel, longue fermentation, cuisson du jour.</p><p style="margin-top:10px"><a class="cta ghost" style="padding:0" href="notre-levain.html">Notre levain ›</a></p></div>
     </div>
+  </div></section>
+
+  <section id="notre-pain"><div class="in">
+    <h2>Notre pain</h2>
+    <div class="pts3">
+      <div><h3>Savoureux et nourrissant</h3><p>Un pain qui a du goût, une vraie croûte, une mie dense et souple.</p></div>
+      <div><h3>Farines biologiques et paysannes</h3><p>Toutes nos farines sont issues de l'agriculture biologique et paysanne.</p></div>
+      <div><h3>Farine, eau, sel, levain</h3><p>C'est tout ce qu'il y a dans nos pains au levain, plus les graines du pain aux graines. Aucun conservateur, aucun additif.</p></div>
+      <div><h3>Fermentation lente</h3><p>Le levain naturel travaille lentement, souvent toute une nuit. C'est ce temps qui donne le goût.</p></div>
+      <div><h3>Fait à la main</h3><p>Chaque pain est pesé, façonné et cuit au fournil de la rue Servan.</p></div>
+      <div><h3>Se garde longtemps</h3><p>Un pain au levain reste bon plusieurs jours, dans un sac en tissu ou en papier.</p></div>
+    </div>
+    <p style="margin-top:16px"><a class="cta ghost" style="padding:0" href="notre-levain.html">Notre levain ›</a></p>
   </div></section>
 
   <section id="apropos" hidden><div class="in">
@@ -452,7 +472,7 @@ function render(){
   $("cats").innerHTML=list.map(id=>{
     const p=shop.products[id],q=cart[id]||0,av=ids.includes(id);
     const ctl=!ok?"":!av?`<span class="na">Pas ce jour</span>`:q?`<div class="stepper"><button data-dec="${id}" aria-label="Retirer">−</button><output>${qtyTxt(id,q)}</output><button data-inc="${id}" aria-label="Ajouter" ${q+p.step>p.max+1e-9?"disabled":""}>+</button></div>`:`<button class="add" data-inc="${id}" aria-label="Ajouter ${esc(p.name)}">+</button>`;
-    return `<div class="card${ok&&!av?" off":""}${q?" on":""}"><div class="bd"><b>${esc(p.name)}</b><small>${esc(DESC[id]||"")}</small><small>${esc(p.label||"")}</small><div class="ft"><span class="pr">${prix(p)}</span>${ctl}</div></div></div>`;}).join("")||`<p style="color:var(--muted)">La carte arrive bientôt.</p>`;
+    return `<div class="card${ok&&!av?" off":""}${q?" on":""}"><div class="bd">${id==="froment"?`<span class="best">Meilleure vente</span>`:""}<b>${esc(p.name)}</b><small>${esc(DESC[id]||"")}</small><small>${esc(p.label||"")}</small><div class="ft"><span class="pr">${prix(p)}</span>${ctl}</div></div></div>`;}).join("")||`<p style="color:var(--muted)">La carte arrive bientôt.</p>`;
   bar();}
 
 function bar(){const n=count(),t=total();
