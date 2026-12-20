@@ -5,9 +5,6 @@
 
 User-agent: *
 Allow: /commande.html
-Allow: /pain-au-levain-paris-11.html
-Allow: /notre-levain.html
-Allow: /contenu.css
 Allow: /c/
 Allow: /img/
 
