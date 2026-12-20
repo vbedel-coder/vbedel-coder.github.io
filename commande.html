@@ -473,7 +473,6 @@ footer a{color:rgba(255,255,255,.8)!important}
       <div class="panel"><div class="ic" data-ic="pin"></div><h3>34 rue Servan</h3><p>75011 Paris<br>Métro Saint-Maur, Rue Saint-Maur ou Père Lachaise</p><p style="margin-top:14px"><a class="cta ghost" style="padding:0" href="https://maps.apple.com/?q=Vivant&amp;address=34+rue+Servan,+75011+Paris">Itinéraire ›</a></p></div>
       <div class="panel"><div class="ic" data-ic="cal"></div><h3>Horaires</h3><p>Mardi 16 h – 19 h 30<br>Mercredi au vendredi 12 h – 19 h 30<br>Samedi 10 h – 13 h 30<br>Fermé dimanche et lundi</p><p class="fetes2">24 et 31 déc. : 10 h – 19 h 30, retrait des commandes avant 16 h<br>Fermé du 25 au 30 déc. et le 1er janv.</p><p style="margin-top:14px"><span class="pill" id="pill2">…</span></p></div>
     </div>
-    <div class="trust" id="trust"></div>
   </div></section>
 </main>
 
@@ -555,7 +554,7 @@ const qtyTxt=(id,q)=>{if(id!=="focaccia")return q.toLocaleString("fr-FR",{maximu
 $("heroArt").innerHTML=`<img src="img/accueil.jpg" alt="Pains au levain Vivant">`;$("aboutArt").innerHTML=`<img src="img/apropos.jpg" alt="Façonnage à la main" loading="lazy">`;
 
 document.querySelectorAll("[data-ic]").forEach(e=>e.innerHTML=IC[e.dataset.ic]);
-$("trust").innerHTML=[["hand","Fait main"],["leaf","Levain naturel"],["shop","Retrait en boutique"],["card",`<span id="payTr">Paiement sur place</span>`]].map(([i,t])=>`<div>${IC[i]}${t}</div>`).join("");
+
 
 async function load(){
   if(sb){const {data,error}=await sb.from("shop").select("data").eq("id",1).maybeSingle();shop=!error&&data&&data.data||null;}
@@ -568,7 +567,7 @@ function render(){
   const ok=canOrder(),ids=ok?openItems(day):[];
   Object.keys(cart).forEach(id=>{if(!ids.includes(id))delete cart[id];});
   ["pill","pill2"].forEach(p=>{$(p).textContent=ok?"Commande ouverte":"Commande fermée";$(p).classList.toggle("on",ok);});
-  $("payTxt").textContent=shop.qonto?"en ligne ou sur place":"sur place";$("payTr").textContent=shop.qonto?"Paiement en ligne ou sur place":"Paiement sur place";
+  $("payTxt").textContent=shop.qonto?"en ligne ou sur place":"sur place";
   // Jours de retrait
   $("daybar").hidden=!ok;
   if(ok){const od=openDays(),near=od.slice(0,8);if(!near.includes(day))near.push(day);
