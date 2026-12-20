@@ -269,6 +269,7 @@ h2{font-family:var(--serif);font-size:clamp(26px,4vw,32px);letter-spacing:0;marg
 .pts3>div{background:var(--crust);border-radius:20px;padding:18px 20px}
 .pts3 h3{margin:0 0 4px;font-size:18px;letter-spacing:-.01em}
 .pts3 p{margin:0;color:var(--muted);font-size:15px}
+#notre-pain .lead{font-size:19px;line-height:1.45;margin:0 0 18px;max-width:640px}
 .best{display:inline-block;align-self:flex-start;background:var(--ink);color:var(--wheat);font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;border-radius:8px;padding:3px 8px;margin-bottom:4px}
 @media (min-width:760px){.duo{grid-template-columns:1fr 1fr}}
 .panel{background:var(--surface);border-radius:22px;box-shadow:var(--shadow);padding:24px}
@@ -401,17 +402,17 @@ footer a{color:rgba(255,255,255,.8)!important}
 <header class="top">
   <div class="in">
     <a class="brand" href="#top">Vivant<small>Boulangerie</small></a>
-    <nav class="nav" aria-label="Navigation"><a href="#produits">La carte</a><a href="#notre-pain">Notre pain</a><a href="notre-levain.html">Notre levain</a><a href="#avis">Avis</a><a href="#boutique">Boutique</a></nav>
+    <nav class="nav" aria-label="Navigation"><a href="#produits">La carte</a><a href="#notre-pain">Notre pain</a><a href="#avis">Avis</a><a href="#boutique">Boutique</a></nav>
     <span class="pill" id="pill">…</span>
     <span class="sp"></span><button class="menub" id="menub" aria-expanded="false" aria-controls="menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>Menu</span></button>
     <button class="bag" id="bag" disabled aria-label="Panier"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8h12l-1 12H7L6 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg><span id="bagN">0</span></button>
   </div>
-  <div class="menu" id="menu" hidden><div class="in"><a href="#produits">La carte</a><a href="#notre-pain">Notre pain</a><a href="notre-levain.html">Notre levain</a><a href="#fournil">Au fournil</a><a href="#avis">Avis</a><a href="#boutique">Boutique</a></div></div>
+  <div class="menu" id="menu" hidden><div class="in"><a href="#produits">La carte</a><a href="#notre-pain">Notre pain</a><a href="#fournil">Au fournil</a><a href="#avis">Avis</a><a href="#boutique">Boutique</a></div></div>
   <div class="daybar" id="daybar" hidden><div class="in" id="days"></div></div>
 </header>
 
 <main id="top">
-  <nav class="subnav" aria-label="Navigation"><div class="in"><a href="#produits">La carte</a><a href="#notre-pain">Notre pain</a><a href="notre-levain.html">Notre levain</a><a href="#avis">Avis</a><a href="#boutique">Boutique</a></div></nav>
+  <nav class="subnav" aria-label="Navigation"><div class="in"><a href="#produits">La carte</a><a href="#notre-pain">Notre pain</a><a href="#avis">Avis</a><a href="#boutique">Boutique</a></div></nav>
 <div class="slides" id="slides"><img src="img/accueil.jpg" alt=""><img src="img/pains.jpg" alt=""><img src="img/galerie/01.jpg" alt=""><img src="img/galerie/02.jpg" alt=""><img src="img/galerie/03.jpg" alt=""><img src="img/galerie/04.jpg" alt=""><img src="img/galerie/05.jpg" alt=""><img src="img/galerie/06.jpg" alt=""><img src="img/galerie/07.jpg" alt=""><img src="img/galerie/08.jpg" alt=""><img src="img/galerie/09.jpg" alt=""><img src="img/galerie/10.jpg" alt=""><img src="img/galerie/11.jpg" alt=""><img src="img/galerie/12.jpg" alt="">
     <div class="ov in"><h1 class="htitle">Pain au levain naturel</h1><p class="hsub">Farines bio et paysannes · Paris 11e</p><a class="hbtn" href="#produits">Commander</a></div>
     <div class="sctl"><button id="sPrev" aria-label="Photo précédente">←</button><span id="sDots"></span><button id="sNext" aria-label="Photo suivante">→</button></div>
@@ -434,21 +435,20 @@ footer a{color:rgba(255,255,255,.8)!important}
   <section id="retrait"><div class="in">
     <div class="duo">
       <div class="panel"><div class="ic" data-ic="shop"></div><h3>Click &amp; collect</h3><p>Commandez en ligne, retirez en boutique. Choisissez votre jour, votre pain est mis de côté. Vous passez le prendre aux heures d'ouverture, et vous réglez <span id="payTxt">sur place</span>.</p></div>
-      <div class="panel"><div class="ic" data-ic="clock"></div><h3>Façonné à la main</h3><p>Levain naturel, longue fermentation, cuisson du jour.</p><p style="margin-top:10px"><a class="cta ghost" style="padding:0" href="notre-levain.html">Notre levain ›</a></p></div>
+      <div class="panel"><div class="ic" data-ic="clock"></div><h3>Façonné à la main</h3><p>Levain naturel, longue fermentation, cuisson du jour.</p></div>
     </div>
   </div></section>
 
   <section id="notre-pain"><div class="in">
     <h2>Notre pain</h2>
+    <p class="lead">Un levain naturel, du temps, de bonnes farines. C'est tout ce qu'il faut pour faire un pain qui a du goût et qui se garde.</p>
     <div class="pts3">
-      <div><h3>Savoureux et nourrissant</h3><p>Un pain qui a du goût, une vraie croûte, une mie dense et souple.</p></div>
-      <div><h3>Farines biologiques et paysannes</h3><p>Toutes nos farines sont issues de l'agriculture biologique et paysanne.</p></div>
-      <div><h3>Farine, eau, sel, levain</h3><p>C'est tout ce qu'il y a dans nos pains au levain, plus les graines du pain aux graines. Aucun conservateur, aucun additif.</p></div>
-      <div><h3>Fermentation lente</h3><p>Le levain naturel travaille lentement, souvent toute une nuit. C'est ce temps qui donne le goût.</p></div>
-      <div><h3>Fait à la main</h3><p>Chaque pain est pesé, façonné et cuit au fournil de la rue Servan.</p></div>
-      <div><h3>Se garde longtemps</h3><p>Un pain au levain reste bon plusieurs jours, dans un sac en tissu ou en papier.</p></div>
+      <div><h3>Quatre ingrédients</h3><p>Farine biologique, eau, sel, levain naturel. C'est tout ce qu'il y a dans nos pains au levain, plus les graines du pain aux graines.</p></div>
+      <div><h3>Le levain naturel</h3><p>Le levain est un mélange de farine et d'eau qui fermente naturellement. On le nourrit chaque jour, et c'est lui qui fait lever la pâte. Il travaille lentement et apporte une légère acidité, une croûte plus marquée et une mie plus souple.</p></div>
+      <div><h3>La longue fermentation</h3><p>Les pâtes fermentent plusieurs heures, souvent toute une nuit, avant d'être façonnées à la main et cuites. Ce temps développe les arômes et aide le pain à rester bon plusieurs jours.</p></div>
+      <div><h3>Des farines biologiques et paysannes</h3><p>Toutes les farines sont issues de l'agriculture biologique et paysanne : froment, blés anciens, petit épeautre, seigle, sarrasin, châtaigne, riz. Chacune donne au pain son caractère.</p></div>
+      <div><h3>Une gamme courte</h3><p>Une dizaine de pains, toujours les mêmes.</p></div>
     </div>
-    <p style="margin-top:16px"><a class="cta ghost" style="padding:0" href="notre-levain.html">Notre levain ›</a></p>
   </div></section>
 
   <section id="apropos" hidden><div class="in">
@@ -488,7 +488,7 @@ footer a{color:rgba(255,255,255,.8)!important}
 
 <footer><div class="in">
   <div><b>Vivant</b>Boulangerie au levain<br>34 rue Servan, 75011 Paris</div>
-  <div><b>Pages</b><a href="#produits">Produits</a><a href="#boutique">Boutique</a><a href="pain-au-levain-paris-11.html">Pain au levain à Paris 11e</a><a href="notre-levain.html">Notre levain</a></div>
+  <div><b>Pages</b><a href="#produits">Produits</a><a href="#notre-pain">Notre pain</a><a href="#boutique">Boutique</a></div>
   <div><b>Suivre</b><a href="https://www.instagram.com/vivant_boulangerie/">Instagram</a></div>
 </div></footer>
 
