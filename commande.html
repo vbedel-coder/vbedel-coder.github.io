@@ -132,7 +132,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 /* Barre du haut */
 .top{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--bg) 82%,transparent);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top,0px)}
 .top .in{display:flex;align-items:center;gap:10px;height:56px}
-.brand{display:flex;align-items:baseline;gap:8px;text-decoration:none;color:var(--ink);font-family:var(--serif);font-weight:700;font-size:26px;letter-spacing:0;line-height:1}
+.brand{display:flex;align-items:baseline;gap:8px;text-decoration:none;color:var(--ink);font-family:var(--serif);font-weight:700;font-size:30px;letter-spacing:0;line-height:1}
 @media (max-width:430px){.brand small{display:none}}
 .brand small{font-family:var(--serif);font-size:10px;letter-spacing:.12em;color:var(--acc);text-transform:uppercase}
 .pill{font-size:13px;font-weight:600;border-radius:12px;padding:3px 9px;background:var(--fill);color:var(--muted);white-space:nowrap}
@@ -142,6 +142,14 @@ button{font:inherit;color:inherit;cursor:pointer}
 .bag:disabled{background:var(--fill);color:var(--muted)}
 .bag span{font-variant-numeric:tabular-nums}
 /* Jours de retrait */
+.nav{display:none;gap:22px;margin-left:24px}
+.nav a{color:var(--ink);text-decoration:none;font-size:15px;font-weight:600;opacity:.8}
+.nav a:hover{opacity:1;color:var(--acc)}
+@media (min-width:860px){.nav{display:flex}.subnav{display:none}}
+.subnav{border-bottom:1px solid var(--line)}
+.subnav .in{display:flex;gap:18px;overflow-x:auto;scrollbar-width:none;padding-top:10px;padding-bottom:10px}
+.subnav .in::-webkit-scrollbar{display:none}
+.subnav a{flex:0 0 auto;color:var(--ink);text-decoration:none;font-size:15px;font-weight:600;opacity:.8}
 .daybar{border-top:1px solid var(--line)}
 .daybar .in{display:flex;align-items:center;gap:8px;padding-top:8px;padding-bottom:8px;overflow-x:auto;scrollbar-width:none}
 .daybar .in::-webkit-scrollbar{display:none}
@@ -314,6 +322,7 @@ input::placeholder{color:var(--muted)}
 <header class="top">
   <div class="in">
     <a class="brand" href="#top">Vivant<small>Boulangerie</small></a>
+    <nav class="nav" aria-label="Navigation"><a href="#produits">La carte</a><a href="#notre-pain">Notre pain</a><a href="notre-levain.html">Notre levain</a><a href="#avis">Avis</a><a href="#boutique">Boutique</a></nav>
     <span class="pill" id="pill">…</span>
     <span class="sp"></span>
     <button class="bag" id="bag" disabled aria-label="Panier"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8h12l-1 12H7L6 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg><span id="bagN">0</span></button>
@@ -322,6 +331,7 @@ input::placeholder{color:var(--muted)}
 </header>
 
 <main id="top">
+  <nav class="subnav" aria-label="Navigation"><div class="in"><a href="#produits">La carte</a><a href="#notre-pain">Notre pain</a><a href="notre-levain.html">Notre levain</a><a href="#avis">Avis</a><a href="#boutique">Boutique</a></div></nav>
   <div class="hero"><div class="in">
     <div>
       <h1>Vivant<span>Boulangerie</span></h1>
