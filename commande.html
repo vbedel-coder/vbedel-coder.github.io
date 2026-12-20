@@ -559,19 +559,19 @@ const rang=id=>{const i=ORDRE.indexOf(id);return i<0?100+(shop.order||[]).indexO
 const AVANT={"2026-12-24":"16 h","2026-12-31":"16 h"};
 const avant=d=>AVANT[d]?` · avant ${AVANT[d]}`:"";
 // Une ligne par produit, sous le nom
-// Ingrédients d'après les recettes de l'appli (20/12/2026). « bio » seulement pour les farines ; aucun fournisseur nommé.
-const ING={froment:"farine de blé T80 bio, eau, levain naturel, sel",
-graine:"farine de blé T80 bio, eau, levain naturel, graines (flocons d'avoine, lin brun, tournesol, courge, sarrasin décortiqué), sel",
-fss:"farine de blé T80 bio, eau, farine de sarrasin bio, levain de seigle, farine de seigle bio, sel",
-blesAnciens:"farine de blés anciens T80 bio, eau, levain naturel, sel",
-focaccia:"farines de blé T80 et T65 bio, eau, levain naturel, olives, huile d'olive, sel, levure",
-epeautre:"farine de petit épeautre T130 bio, eau, levain de petit épeautre, sel",
-riz:"eau, levain de riz, farine de riz bio, farine de sarrasin bio, psyllium, sel",
-seigle:"farine de seigle T130 bio, eau, levain de seigle, farine de blé T80 bio, sel",
-chataigne:"farine de blé T80 bio, eau, farine de seigle bio, farine de châtaigne bio, levain de seigle, sel",
-mie:"farine de blé T65 bio, eau, lait demi-écrémé, levain naturel, sucre de canne blond, beurre, sel, levure",
-brioche:"farine de blé T65 bio, œufs, beurre, sucre, levain naturel, levure, sel",
-canele:"lait, sucre, farine de blé T80 bio, œufs, beurre, rhum, vanille"};
+// Ingrédients d'après les recettes de l'appli (20/12/2026), % = part de chaque farine, levain et bouillies compris. « bio » seulement pour les farines ; aucun fournisseur nommé.
+const ING={froment:"farine de blé T80 bio (100 %), eau, levain naturel, sel",
+graine:"farine de blé T80 bio (100 %), eau, levain naturel, graines (flocons d'avoine, lin brun, tournesol, courge, sarrasin décortiqué), sel",
+fss:"farines bio (blé T80 70 %, seigle 17 %, sarrasin 13 %), eau, levain naturel, sel",
+blesAnciens:"farines bio (blés anciens T80 90 %, blé T80 10 %), eau, levain naturel, sel",
+focaccia:"farines bio (blé T80 55 %, blé T65 45 %), eau, levain naturel, olives, huile d'olive, sel, levure",
+epeautre:"farine de petit épeautre bio (100 %), eau, levain naturel, sel",
+riz:"farines bio (riz 67 %, sarrasin 33 %), eau, levain naturel, psyllium, sel",
+seigle:"farines bio (seigle 91 %, blé T80 9 %), eau, levain naturel, sel",
+chataigne:"farines bio (seigle 41 %, blé T80 37 %, châtaigne 22 %), eau, levain naturel, sel",
+mie:"farines bio (blé T65 90 %, blé T80 10 %), eau, lait demi-écrémé, levain naturel, sucre de canne blond, beurre, sel, levure",
+brioche:"farines bio (blé T65 90 %, blé T80 10 %), œufs, beurre, sucre, levain naturel, levure, sel",
+canele:"lait, farine de blé T80 bio (100 %), sucre, œufs, beurre, rhum, vanille"};
 const DESC={froment:"Froment T80 au levain",graine:"Avoine, courge, lin, sarrasin, tournesol",blesAnciens:"Farine de blés anciens",fss:"Froment, seigle et sarrasin",seigle:"Seigle",mie:"Moelleux, au levain",khorasan:"Farine de khorasan",epeautre:"100 % petit épeautre",meteil:"Froment, seigle, noix · le mercredi",chataigne:"Seigle et châtaigne",riz:"Sans gluten",rugbrod:"Seigle et grains, à la danoise",focaccia:"Huile d'olive et olives",brioche:"Pur beurre",brioPep:"Brioche aux pépites",canele:"Rhum et vanille · lots de 24 et 48 à commander la veille"};
 const ph=(id)=>PHOTOS.includes(id)?`<img src="img/${id}.jpg" alt="" loading="lazy">`:ART[ARTOF[id]||catOf(id)]||ART.pain;
 
