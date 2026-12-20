@@ -552,7 +552,7 @@ const kg=v=>(Math.round(v*2)/2).toLocaleString("fr-FR",{maximumFractionDigits:2}
 const prix=p=>{if(p.tiers&&p.perKg)return kg(p.perKg);if(p.tiers)return eur(+p.tiers["1"]||p.price).replace(/ €$/," € pièce");const l=String(p.label||""),pc=l.match(/(\d+)\s*pi[eè]ces?/i);if(pc)return (Math.round(p.price/+pc[1]*100)/100).toLocaleString("fr-FR",{minimumFractionDigits:2})+" € pièce";
   const g=l.match(/([\d,]+)\s*(kg|g)\b/);if(!g)return eur(p.price);const w=parseFloat(g[1].replace(",","."))*(g[2]==="kg"?1:.001);return w>0?kg(p.price/(p.step<1?p.step:1)/w):eur(p.price);};
 // Ordre des pains voulu par Vincent, puis le reste dans l'ordre de l'appli
-const ORDRE=["froment","graine","fss","epeautre","blesAnciens","riz","seigle","chataigne","mie","canele","brioche"];
+const ORDRE=["froment","graine","fss","blesAnciens","focaccia","epeautre","riz","seigle","chataigne","brioche","mie","canele"];
 const rang=id=>{const i=ORDRE.indexOf(id);return i<0?100+(shop.order||[]).indexOf(id):i;};
 // Heure limite de retrait pour certains jours (affichée au panier et à la confirmation)
 const AVANT={"2026-12-24":"16 h","2026-12-31":"16 h"};
