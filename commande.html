@@ -318,25 +318,97 @@ input::placeholder{color:var(--muted)}
 .done h2{margin:0 0 6px}
 .done p{color:var(--muted);margin:0 0 20px}
 .done .list{text-align:left}
+
+/* Proposition A « Maison » */
+:root{--bg:#FBF7EE;--surface:#F3EBDA;--crust:#F3EBDA}
+body{background:var(--bg)}
+.top{background:color-mix(in srgb,var(--bg) 88%,transparent)}
+.annonce{background:var(--ink);color:var(--wheat);text-align:center;font-size:12px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;padding:8px 12px}
+.hero{position:relative;padding:0!important;background:#2a1f14 url(img/accueil.jpg) center/cover;color:#fff}
+.hero::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(20,14,8,.25),rgba(20,14,8,.72))}
+.hero .in{position:relative;grid-template-columns:1fr!important;min-height:78vh;align-content:end;padding-top:80px;padding-bottom:40px}
+.hero .art{display:none}
+.hero h1{color:#fff;font-size:clamp(72px,19vw,150px)!important}
+.hero h1 span{color:var(--wheat)!important}
+.hero p{color:rgba(255,255,255,.88)!important;max-width:34ch!important}
+.hero .fetes{background:rgba(0,0,0,.55);backdrop-filter:blur(8px)}
+.hero .fooding{background:rgba(255,255,255,.14);backdrop-filter:blur(8px)}
+section{padding:56px 0 12px}
+h2{text-align:center;font-size:clamp(30px,5vw,42px)!important;margin-bottom:26px!important}
+h2::before{content:"Vivant · Paris 11e";display:block;font-family:-apple-system,system-ui,sans-serif;font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--acc);margin-bottom:10px;font-weight:700}
+.shead{justify-content:center;flex-direction:column;align-items:center}
+.card{background:#fff;border:1px solid var(--line)}
+.card b{text-transform:uppercase;letter-spacing:.06em;font-size:14px}
+.panel{background:#fff;border:1px solid var(--line)}
+.pts3>div{background:#fff;border:1px solid var(--line)}
+.quotes blockquote{background:#fff;border:1px solid var(--line)}
+footer{background:var(--ink);color:rgba(255,255,255,.7);border-top:0}
+footer b{color:var(--wheat)!important;text-transform:uppercase;letter-spacing:.12em;font-size:12px}
+footer a{color:rgba(255,255,255,.8)!important}
+
+.subnav,.nav,#pill,#pill2,.brand small,.hero h1 span{display:none!important}
+.menub{border:0;background:var(--fill);height:36px;border-radius:18px;padding:0 14px;display:flex;align-items:center;gap:8px;font-weight:600;font-size:15px}
+.menub svg{width:18px;height:18px}
+.menu{position:absolute;left:0;right:0;top:100%;background:var(--bg);border-bottom:1px solid var(--line);box-shadow:0 18px 30px rgba(0,0,0,.08)}
+.menu[hidden]{display:none}
+.top .menu .in{display:flex;flex-direction:column;align-items:stretch;height:auto;padding-top:8px;padding-bottom:16px}
+.menu a{font-family:var(--serif);font-size:26px;font-weight:700;color:var(--ink);text-decoration:none;padding:10px 0;border-bottom:1px solid var(--line)}
+.menu a:last-child{border-bottom:0}
+
+.top>.in{display:grid!important;grid-template-columns:44px 1fr 44px;align-items:center;height:64px!important}
+.top>.in .sp{display:none}
+.top>.in .brand{grid-column:2;grid-row:1;justify-self:center;font-size:38px!important}
+.menub{grid-column:1;grid-row:1;background:none!important;padding:0!important;width:44px;justify-content:flex-start}
+.menub span{display:none}.menub svg{width:28px!important;height:28px!important;stroke-width:1.6}
+.bag{grid-column:3;grid-row:1;justify-self:end;background:none!important;padding:0!important;width:44px;height:44px;justify-content:center;position:relative}
+.bag svg{width:26px;height:26px}
+.bag span{position:absolute;top:2px;right:0;background:var(--acc);color:#fff;font-size:11px;min-width:18px;height:18px;border-radius:9px;display:flex;align-items:center;justify-content:center;padding:0 4px}
+.bag:disabled span{display:none}
+
+.slides{position:relative;height:calc(100svh - 150px);min-height:460px;max-height:860px;overflow:hidden;background:#2a1f14;color:#fff}
+.slides img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1.2s ease}
+.slides img.on{opacity:1}
+.slides::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.05) 30%,rgba(0,0,0,.55));pointer-events:none}
+.slides .ov{position:absolute;left:0;right:0;bottom:84px;z-index:2}
+.htitle{font-family:-apple-system,system-ui,sans-serif;font-weight:500;text-transform:uppercase;font-size:clamp(34px,9vw,72px);line-height:1;letter-spacing:.01em;margin:0 0 12px}
+.hsub{text-transform:uppercase;letter-spacing:.06em;font-size:clamp(15px,3.6vw,20px);margin:0 0 26px;opacity:.95}
+.hbtn{display:inline-block;border:1.5px solid #fff;color:#fff;text-decoration:none;text-transform:uppercase;letter-spacing:.16em;font-weight:600;font-size:14px;padding:15px 30px}
+.sctl{position:absolute;right:max(20px,env(safe-area-inset-right,0px));bottom:26px;z-index:2;display:flex;align-items:center;gap:14px}
+.sctl button{background:none;border:0;color:#fff;font-size:24px;padding:4px 6px}
+.sctl i{width:9px;height:9px;border-radius:50%;background:rgba(255,255,255,.45);display:inline-block;margin:0 3px}
+.sctl i.on{background:var(--wheat)}
+.hero{background:none!important;color:var(--ink)}
+.hero::before{display:none}
+.hero .in{min-height:0!important;padding-top:28px!important;padding-bottom:0!important}
+.hero h1{display:none}
+.hero p{color:var(--muted)!important}
+.hero p.fooding{background:var(--ink)!important;color:#fff!important}
+.hero .fetes{background:var(--ink)!important}
 </style>
 </head>
 <body>
+<div class="annonce">Click &amp; collect · commandez en ligne, retirez au 34 rue Servan</div>
 <header class="top">
   <div class="in">
     <a class="brand" href="#top">Vivant<small>Boulangerie</small></a>
     <nav class="nav" aria-label="Navigation"><a href="#produits">La carte</a><a href="#notre-pain">Notre pain</a><a href="notre-levain.html">Notre levain</a><a href="#avis">Avis</a><a href="#boutique">Boutique</a></nav>
     <span class="pill" id="pill">…</span>
-    <span class="sp"></span>
-    <button class="bag" id="bag" disabled aria-label="Panier"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8h12l-1 12H7L6 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg><span id="bagN">0</span></button>
+    <span class="sp"></span><button class="menub" id="menub" aria-expanded="false" aria-controls="menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>Menu</span></button>
+    <button class="bag" id="bag" disabled aria-label="Panier"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8h12l-1 12H7L6 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg><span id="bagN">0</span></button>
   </div>
+  <div class="menu" id="menu" hidden><div class="in"><a href="#produits">La carte</a><a href="#notre-pain">Notre pain</a><a href="notre-levain.html">Notre levain</a><a href="#fournil">Au fournil</a><a href="#avis">Avis</a><a href="#boutique">Boutique</a></div></div>
   <div class="daybar" id="daybar" hidden><div class="in" id="days"></div></div>
 </header>
 
 <main id="top">
   <nav class="subnav" aria-label="Navigation"><div class="in"><a href="#produits">La carte</a><a href="#notre-pain">Notre pain</a><a href="notre-levain.html">Notre levain</a><a href="#avis">Avis</a><a href="#boutique">Boutique</a></div></nav>
+<div class="slides" id="slides"><img src="img/accueil.jpg" alt=""><img src="img/pains.jpg" alt=""><img src="img/galerie/01.jpg" alt=""><img src="img/galerie/02.jpg" alt=""><img src="img/galerie/03.jpg" alt=""><img src="img/galerie/04.jpg" alt=""><img src="img/galerie/05.jpg" alt=""><img src="img/galerie/06.jpg" alt=""><img src="img/galerie/07.jpg" alt=""><img src="img/galerie/08.jpg" alt=""><img src="img/galerie/09.jpg" alt=""><img src="img/galerie/10.jpg" alt=""><img src="img/galerie/11.jpg" alt=""><img src="img/galerie/12.jpg" alt="">
+    <div class="ov in"><h1 class="htitle">Pain au levain naturel</h1><p class="hsub">Farines bio et paysannes · Paris 11e</p><a class="hbtn" href="#produits">Commander</a></div>
+    <div class="sctl"><button id="sPrev" aria-label="Photo précédente">←</button><span id="sDots"></span><button id="sNext" aria-label="Photo suivante">→</button></div>
+  </div>
   <div class="hero"><div class="in">
     <div>
-      <h1>Vivant<span>Boulangerie</span></h1>
+      <p class="h1old" hidden>Vivant</p>
       <p>Nous produisons un pain au levain naturel, réalisé à partir de farines issues de l'agriculture biologique et paysanne.</p>
       <p class="fooding" aria-label="Sélection guide Le Fooding 2027"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="9" r="6"/><path d="M8.5 13.9 7 22l5-3 5 3-1.5-8.1"/></svg><span><b>Le Fooding</b><small>Sélection guide 2027</small></span></p>
       <div class="fetes" id="fetes"><b>Fêtes de fin d'année</b><div class="fl"><span class="fd">24 &amp; 31<small>déc.</small></span><span>Ouvert dès 10 h, fermeture 19 h 30<br><em>Retrait des commandes avant 16 h</em></span></div><div class="fl"><span class="fd">25 → 30<small>déc.</small></span><span>Fermé</span></div><div class="fl"><span class="fd">1<small>janv.</small></span><span>Fermé</span></div></div>
@@ -583,7 +655,7 @@ async function send(){keep();const err=$("err");err.textContent="";
     <div class="row"><div class="name"><b>Total</b><small>${paid?"payé en ligne":"à régler sur place"}</small></div><b class="q">${eur(data&&data.total!=null?+data.total:0)}</b></div></div>
     <button class="go" id="again" style="justify-content:center">Terminé</button></div></div>`;}
 // Message bref sous la barre du haut (jamais de fenêtre native)
-function alertTop(t){if(!t)return;const p=$("pill");const o=p.textContent;p.textContent=t;setTimeout(()=>{p.textContent=o;},4000);}
+function alertTop(t){if(!t)return;const p=$("pill");const o=p.textContent;p.textContent=t;p.style.cssText="display:inline-block!important;position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:50";setTimeout(()=>{p.textContent=o;p.style.cssText="";},4000);}
 
 // Retour de la page de paiement : confirmation
 async function back(){const pd=store.get("vivant-pending");if(!pd||!sb)return;store.set("vivant-pending",null);
@@ -595,5 +667,12 @@ async function back(){const pd=store.get("vivant-pending");if(!pd||!sb)return;st
 load().then(back);
 })();
 </script>
-</body>
+<script>(()=>{const b=document.getElementById("menub"),m=document.getElementById("menu");b.onclick=()=>{m.hidden=!m.hidden;b.setAttribute("aria-expanded",!m.hidden)};m.onclick=e=>{if(e.target.closest("a")){m.hidden=true;b.setAttribute("aria-expanded","false")}};})();</script><script>(()=>{const box=document.getElementById("slides"),im=[...box.querySelectorAll("img")];
+// ordre au hasard à chaque visite
+for(let i=im.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[im[i],im[j]]=[im[j],im[i]];}
+const N=Math.min(5,im.length),use=im.slice(0,N);im.slice(N).forEach(x=>x.remove());use.forEach(x=>x.removeAttribute("loading"));
+let k=0;const dots=document.getElementById("sDots");dots.innerHTML=use.map(()=>"<i></i>").join("");
+const show=n=>{k=(n+N)%N;use.forEach((x,i)=>x.classList.toggle("on",i===k));[...dots.children].forEach((d,i)=>d.classList.toggle("on",i===k));};
+let t=setInterval(()=>show(k+1),5000);const go=n=>{clearInterval(t);show(n);t=setInterval(()=>show(k+1),5000);};
+document.getElementById("sPrev").onclick=()=>go(k-1);document.getElementById("sNext").onclick=()=>go(k+1);show(0);})();</script></body>
 </html>

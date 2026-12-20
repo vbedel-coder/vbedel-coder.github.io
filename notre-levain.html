@@ -58,15 +58,16 @@
 </script>
 </head>
 <body>
+<div class="annonce">Click &amp; collect · commandez en ligne, retirez au 34 rue Servan</div>
 <header class="top"><div class="in">
-  <a class="brand" href="commande.html">Vivant<small>Boulangerie</small></a>
-  <nav class="nav" aria-label="Navigation"><a href="commande.html#produits">La carte</a><a href="commande.html#notre-pain">Notre pain</a><a href="notre-levain.html">Notre levain</a><a href="commande.html#avis">Avis</a><a href="commande.html#boutique">Boutique</a></nav>
-  <span class="sp"></span>
-  <a class="cta sm" href="commande.html">Commander</a>
-</div></header>
+  <button class="menub" id="menub" aria-label="Menu" aria-expanded="false" aria-controls="menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  <a class="brand" href="commande.html">Vivant</a>
+  <a class="bagl" href="commande.html#produits" aria-label="Commander"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8h12l-1 12H7L6 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg></a>
+</div>
+<div class="menu" id="menu" hidden><div class="in"><a href="commande.html#produits">La carte</a><a href="commande.html#notre-pain">Notre pain</a><a href="notre-levain.html">Notre levain</a><a href="pain-au-levain-paris-11.html">Nos pains et prix</a><a href="commande.html#fournil">Au fournil</a><a href="commande.html#avis">Avis</a><a href="commande.html#boutique">Boutique</a></div></div>
+</header>
 
 <main>
-  <nav class="subnav" aria-label="Navigation"><div class="in"><a href="commande.html#produits">La carte</a><a href="commande.html#notre-pain">Notre pain</a><a href="notre-levain.html">Notre levain</a><a href="commande.html#avis">Avis</a><a href="commande.html#boutique">Boutique</a></div></nav>
   <article class="in page">
     <h1>Notre levain</h1>
     <p class="lead">Un levain naturel, du temps, de bonnes farines. C'est tout ce qu'il faut pour faire un pain qui a du goût et qui se garde.</p>
@@ -111,5 +112,6 @@
   <div><b>Pages</b><a href="commande.html">Commander</a><a href="pain-au-levain-paris-11.html">Nos pains</a><a href="notre-levain.html">Notre levain</a></div>
   <div><b>Suivre</b><a href="https://www.instagram.com/vivant_boulangerie/">Instagram</a></div>
 </div></footer>
+<script>(()=>{const b=document.getElementById("menub"),m=document.getElementById("menu");b.onclick=()=>{m.hidden=!m.hidden;b.setAttribute("aria-expanded",!m.hidden)};})();</script>
 </body>
 </html>
