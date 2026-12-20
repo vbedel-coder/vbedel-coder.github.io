@@ -63,7 +63,7 @@ select cron.schedule('vivant-pay','* * * * *',$job$ select net.http_post(url:='h
 -- Prise de commande : tout est vérifié ici avec la carte (ouverture, heure limite, produits du jour, prix), le total est recalculé
 create or replace function public.place_order(p_pickup date, p_name text, p_phone text, p_note text, p_items jsonb, p_pay text default 'place')
 returns jsonb language plpgsql security definer set search_path=public as $$
-declare s jsonb; d jsonb; k text; q numeric; pr jsonb; tot numeric:=0; clean jsonb:='{}'; n int:=0; oid uuid;
+declare s jsonb; d jsonb; k text; tk text; q numeric; pr jsonb; tot numeric:=0; clean jsonb:='{}'; n int:=0; oid uuid;
 begin
   select data into s from shop where id=1;
   if s is null or not coalesce((s->>'open')::boolean,false) then raise exception 'ferme'; end if;
@@ -79,9 +79,11 @@ begin
     if now() > (d->'items'->>k)::timestamptz then raise exception 'tard'; end if;
     if pr ? 'tiers' then
       -- Prix par lots (canelés) : seules les quantités de la grille, certains lots à commander au plus tard la veille
-      if q<>round(q) or pr->'tiers'->>(q::int::text) is null then raise exception 'quantite'; end if;
-      if coalesce(pr->'early','[]'::jsonb) @> to_jsonb(q::int) and now() >= (p_pickup::timestamp at time zone 'Europe/Paris') then raise exception 'veille'; end if;
-      clean:=clean||jsonb_build_object(k,q); tot:=tot+(pr->'tiers'->>(q::int::text))::numeric; n:=n+1;
+      -- Clé de la grille : entier pour les canelés (« 6 »), décimale pour la focaccia en kg (« 0.2 »)
+      tk:=case when q=round(q) then q::int::text else trim(trailing '0' from q::text) end;
+      if pr->'tiers'->>tk is null then raise exception 'quantite'; end if;
+      if q=round(q) and coalesce(pr->'early','[]'::jsonb) @> to_jsonb(q::int) and now() >= (p_pickup::timestamp at time zone 'Europe/Paris') then raise exception 'veille'; end if;
+      clean:=clean||jsonb_build_object(k,q); tot:=tot+(pr->'tiers'->>tk)::numeric; n:=n+1;
     else
       if q>(pr->>'max')::numeric or abs(q/(pr->>'step')::numeric-round(q/(pr->>'step')::numeric))>0.001 then raise exception 'quantite'; end if;
       clean:=clean||jsonb_build_object(k,q); tot:=tot+q/(pr->>'step')::numeric*(pr->>'price')::numeric; n:=n+1;

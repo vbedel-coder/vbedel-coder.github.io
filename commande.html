@@ -243,7 +243,7 @@ h2{font-family:var(--serif);font-size:clamp(26px,4vw,32px);letter-spacing:0;marg
 .fab{color:var(--acc)!important;font-weight:600}
 .lots{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:8px}
 .lots button{border:1px solid var(--line);background:#fff;border-radius:12px;padding:8px 2px;display:flex;flex-direction:column;align-items:center;gap:1px;line-height:1.15}
-.lots button b{font-size:17px;font-weight:700}
+.lots button b{font-size:17px;font-weight:700;text-transform:none;white-space:nowrap}
 .lots button span{font-size:12px;color:var(--ink)}
 .lots button em{font-style:normal;font-size:11px;font-weight:700;color:#fff;background:var(--acc);border-radius:6px;padding:1px 5px;margin-top:2px}
 .lots button small{font-size:10px;color:var(--muted)}
@@ -534,10 +534,10 @@ if(new Date()>=new Date(2027,0,2)){for(const i of ["fetes"])$(i)&&$(i).remove();
 // Produits retirés de la vitrine
 // Poids affichés donnés par Vincent (20/12/2026)
 const POIDS={mie:"≈ 500 g",riz:"≈ 900 g",epeautre:"≈ 900 g"};
-const HIDE=["meteil","khorasan","focaccia","rugbrod","brioPep"];
+const HIDE=["meteil","khorasan","rugbrod","brioPep"];
 // Prix affiché au kilo (pièce pour les canelés) ; le panier garde le prix réel de chaque pain
 const kg=v=>(Math.round(v*2)/2).toLocaleString("fr-FR",{maximumFractionDigits:2})+" €/kg";
-const prix=p=>{if(p.tiers)return eur(+p.tiers["1"]||p.price).replace(/ €$/," € pièce");const l=String(p.label||""),pc=l.match(/(\d+)\s*pi[eè]ces?/i);if(pc)return (Math.round(p.price/+pc[1]*100)/100).toLocaleString("fr-FR",{minimumFractionDigits:2})+" € pièce";
+const prix=p=>{if(p.tiers&&p.perKg)return kg(p.perKg);if(p.tiers)return eur(+p.tiers["1"]||p.price).replace(/ €$/," € pièce");const l=String(p.label||""),pc=l.match(/(\d+)\s*pi[eè]ces?/i);if(pc)return (Math.round(p.price/+pc[1]*100)/100).toLocaleString("fr-FR",{minimumFractionDigits:2})+" € pièce";
   const g=l.match(/([\d,]+)\s*(kg|g)\b/);if(!g)return eur(p.price);const w=parseFloat(g[1].replace(",","."))*(g[2]==="kg"?1:.001);return w>0?kg(p.price/(p.step<1?p.step:1)/w):eur(p.price);};
 // Ordre des pains voulu par Vincent, puis le reste dans l'ordre de l'appli
 const ORDRE=["froment","graine","fss","epeautre","blesAnciens","riz","seigle","chataigne","mie","canele","brioche"];
@@ -573,11 +573,11 @@ const fabTxt=id=>{if(FAB[id])return FAB[id];const n=Array(7).fill(0),t=Array(7).
   const l=ws.map(w=>JOURS[w]);const x=l.length>1?l.slice(0,-1).join(", ")+" et "+l[l.length-1]:l[0];return x[0].toUpperCase()+x.slice(1);};
 const nextFab=(id,from)=>Object.keys(shop.days||{}).sort().find(d=>d>from&&openItems(d).includes(id));
 const REM=q=>{const p=shop.products.canele;return p&&p.tiers?Math.round((1-p.tiers[q]/(q*p.tiers["1"]))*100):0;};
-const lotsHtml=(id,q)=>{const p=shop.products[id],ok=tiersOk(id)||[];return `<div class="lots">${Object.keys(p.tiers).map(Number).sort((a,b)=>a-b).map(n=>{const on=q===n,dis=!ok.includes(n),r=Math.round((1-p.tiers[n]/(n*p.tiers["1"]))*100);
-  return `<button data-lot="${id}:${n}" aria-pressed="${on}" ${dis?"disabled":""}><b>${n}</b><span>${eur(+p.tiers[n])}</span>${r>0?`<em>−${r} %</em>`:""}${dis?`<small>la veille</small>`:""}</button>`;}).join("")}</div>`;};
+const lotsHtml=(id,q)=>{const p=shop.products[id],ok=tiersOk(id)||[];return `<div class="lots" style="grid-template-columns:repeat(${Object.keys(p.tiers).length},1fr)">${Object.keys(p.tiers).map(Number).sort((a,b)=>a-b).map(n=>{const on=q===n,dis=!ok.includes(n),r=p.tiers["1"]?Math.round((1-p.tiers[n]/(n*p.tiers["1"]))*100):0,lb=n<1?Math.round(n*1000)+" g":n;
+  return `<button data-lot="${id}:${n}" aria-pressed="${on}" ${dis?"disabled":""}><b>${lb}</b><span>${eur(+p.tiers[n])}</span>${p.names&&p.names[n]?`<small>${esc(p.names[n])}</small>`:""}${r>0?`<em>−${r} %</em>`:""}${dis?`<small>la veille</small>`:""}</button>`;}).join("")}</div>`;};
 
 const count=()=>Object.values(cart).length;
-const qtyTxt=(id,q)=>{if(id!=="focaccia")return q.toLocaleString("fr-FR",{maximumFractionDigits:1});const h=Math.round(q/shop.products[id].step),w=Math.floor(h/2);return (w||"")+(h%2?"½":"");};
+const qtyTxt=(id,q)=>{if(shop.products[id]&&shop.products[id].tiers&&id==="focaccia")return Math.round(q*1000)+" g";if(id!=="focaccia")return q.toLocaleString("fr-FR",{maximumFractionDigits:1});const h=Math.round(q/shop.products[id].step),w=Math.floor(h/2);return (w||"")+(h%2?"½":"");};
 
 // Habillage fixe
 $("heroArt").innerHTML=`<img src="img/accueil.jpg" alt="Pains au levain Vivant">`;$("aboutArt").innerHTML=`<img src="img/apropos.jpg" alt="Façonnage à la main" loading="lazy">`;
@@ -603,7 +603,7 @@ function render(){
   if(ok){const od=openDays(),near=od.slice(0,8);if(!near.includes(day))near.push(day);
     $("days").innerHTML=`<button class="dbig" id="calBtn" aria-label="Changer le jour de retrait">${S('<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',22)}<span><small>Retrait</small><b>${(t=>t[0].toUpperCase()+t.slice(1))(dayLong(day))}${avant(day)}</b></span><i>›</i></button>`;}
   // Rayons
-  const all=(shop.order||[]).filter(id=>shop.products[id]&&!HIDE.includes(id));
+  const all=(shop.order||[]).filter(id=>shop.products[id]&&!HIDE.includes(id)&&!(id==="focaccia"&&!shop.products[id].tiers));
   const list=all.slice().sort((a,b)=>rang(a)-rang(b));
   $("fN").textContent=all.length||"15";
   $("cats").innerHTML=list.map(id=>{
@@ -681,7 +681,7 @@ async function send(){keep();const err=$("err");err.textContent="";
     payFail=true;}
   const items=Object.entries(cart),d=day,paid=shop.qonto&&pay==="qonto"&&!payFail;payFail=false;cart={};me.note="";view="done";bar();
   document.querySelector(".sheetbg").innerHTML=`<div class="sheet" role="dialog" aria-modal="true"><div class="done"><div class="ok">${IC.check}</div><h2>Commande enregistrée</h2><p>À retirer <span>${dayLong(d)}${AVANT[d]?`, avant ${AVANT[d]}`:""}</span><br>34 rue Servan, Paris 11e</p>
-    <div class="list">${items.map(([id,q])=>`<div class="row"><div class="name"><b>${esc(shop.products[id].name)}</b></div><b class="q">${qtyTxt(id,q)}${id==="focaccia"?" plaque":""}</b></div>`).join("")}
+    <div class="list">${items.map(([id,q])=>`<div class="row"><div class="name"><b>${esc(shop.products[id].name)}</b></div><b class="q">${qtyTxt(id,q)}${id==="focaccia"&&!shop.products[id].tiers?" plaque":""}</b></div>`).join("")}
     <div class="row"><div class="name"><b>Total</b><small>${paid?"payé en ligne":"à régler sur place"}</small></div><b class="q">${eur(data&&data.total!=null?+data.total:0)}</b></div></div>
     <button class="go" id="again" style="justify-content:center">Terminé</button></div></div>`;}
 // Message bref sous la barre du haut (jamais de fenêtre native)
