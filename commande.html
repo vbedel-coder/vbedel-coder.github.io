@@ -532,6 +532,8 @@ const PHOTOS=[];
 // Encart Fêtes : disparaît après le 31/12/2026
 if(new Date()>=new Date(2027,0,2)){for(const i of ["fetes"])$(i)&&$(i).remove();document.querySelectorAll(".fetes2").forEach(e=>e.remove());}
 // Produits retirés de la vitrine
+// Poids affichés donnés par Vincent (20/12/2026)
+const POIDS={mie:"≈ 500 g",riz:"≈ 900 g",epeautre:"≈ 900 g"};
 const HIDE=["meteil","khorasan","focaccia","rugbrod","brioPep"];
 // Prix affiché au kilo (pièce pour les canelés) ; le panier garde le prix réel de chaque pain
 const kg=v=>(Math.round(v*2)/2).toLocaleString("fr-FR",{maximumFractionDigits:2})+" €/kg";
@@ -544,7 +546,7 @@ const rang=id=>{const i=ORDRE.indexOf(id);return i<0?100+(shop.order||[]).indexO
 const AVANT={"2026-12-24":"16 h","2026-12-31":"16 h"};
 const avant=d=>AVANT[d]?` · avant ${AVANT[d]}`:"";
 // Une ligne par produit, sous le nom
-const DESC={froment:"Froment T80 au levain",graine:"Avoine, courge, lin, sarrasin, tournesol",blesAnciens:"Farine de blés anciens",fss:"Froment, seigle et sarrasin",seigle:"Seigle · le vendredi",mie:"Moelleux, au levain",khorasan:"Farine de khorasan",epeautre:"100 % petit épeautre",meteil:"Froment, seigle, noix · le mercredi",chataigne:"Seigle et châtaigne · le jeudi",riz:"Sans gluten · le samedi",rugbrod:"Seigle et grains, à la danoise",focaccia:"Huile d'olive et olives",brioche:"Pur beurre · ven. et sam.",brioPep:"Brioche aux pépites",canele:"Rhum et vanille · lots de 24 et 48 à commander la veille"};
+const DESC={froment:"Froment T80 au levain",graine:"Avoine, courge, lin, sarrasin, tournesol",blesAnciens:"Farine de blés anciens",fss:"Froment, seigle et sarrasin",seigle:"Seigle",mie:"Moelleux, au levain",khorasan:"Farine de khorasan",epeautre:"100 % petit épeautre",meteil:"Froment, seigle, noix · le mercredi",chataigne:"Seigle et châtaigne",riz:"Sans gluten",rugbrod:"Seigle et grains, à la danoise",focaccia:"Huile d'olive et olives",brioche:"Pur beurre",brioPep:"Brioche aux pépites",canele:"Rhum et vanille · lots de 24 et 48 à commander la veille"};
 const ph=(id)=>PHOTOS.includes(id)?`<img src="img/${id}.jpg" alt="" loading="lazy">`:ART[ARTOF[id]||catOf(id)]||ART.pain;
 
 let payFail=false,shop=null,day=null,cart={},pay="place",me=store.get("vivant-client")||{},sending=false,view=null;
@@ -580,6 +582,7 @@ document.querySelectorAll("[data-ic]").forEach(e=>e.innerHTML=IC[e.dataset.ic]);
 async function load(){
   if(sb){const {data,error}=await sb.from("shop").select("data").eq("id",1).maybeSingle();shop=!error&&data&&data.data||null;}
   if(!shop){shop={open:false,order:[],products:{},days:{}};}
+  for(const [id,l] of Object.entries(POIDS))if(shop.products&&shop.products[id])shop.products[id].label=l;
   const ds=canOrder()?openDays():[];if(!ds.includes(day))day=ds[0]||null;
   render();}
 
