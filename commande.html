@@ -240,6 +240,16 @@ h2{font-family:var(--serif);font-size:clamp(26px,4vw,32px);letter-spacing:0;marg
 .stepper button:disabled{opacity:.35}
 .stepper output{min-width:24px;text-align:center;font-weight:600;font-variant-numeric:tabular-nums;color:var(--acc)}
 .na{font-size:12px;color:var(--muted)}
+.fab{color:var(--acc)!important;font-weight:600}
+.lots{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:8px}
+.lots button{border:1px solid var(--line);background:#fff;border-radius:12px;padding:8px 2px;display:flex;flex-direction:column;align-items:center;gap:1px;line-height:1.15}
+.lots button b{font-size:17px;font-weight:700}
+.lots button span{font-size:12px;color:var(--ink)}
+.lots button em{font-style:normal;font-size:11px;font-weight:700;color:#fff;background:var(--acc);border-radius:6px;padding:1px 5px;margin-top:2px}
+.lots button small{font-size:10px;color:var(--muted)}
+.lots button[aria-pressed="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.lots button[aria-pressed="true"] span{color:#fff}
+.lots button:disabled{opacity:.45}
 /* Retrait, à propos, boutique */
 .note{display:inline-flex;align-items:center;gap:14px;background:var(--surface);border-radius:20px;padding:14px 20px;text-decoration:none;color:var(--ink)}
 .note>b{font-family:var(--serif);font-size:44px;line-height:1}
@@ -547,6 +557,17 @@ const tiersOk=id=>{const p=shop.products[id];if(!p||!p.tiers)return null;return 
 const lineP=(id,q)=>{const p=shop.products[id];if(!p)return 0;return p.tiers?(+p.tiers[String(q)]||0):q/p.step*p.price;};
 const canInc=(id,q)=>{const t=tiersOk(id);if(t)return t.some(n=>n>q);const p=shop.products[id];return q+p.step<=p.max+1e-9;};
 const total=()=>Object.entries(cart).reduce((s,[id,q])=>s+lineP(id,q),0);
+// Jours de fabrication de chaque produit, tirés des jours de retrait publiés par l'appli
+const JOURS=["dimanche","lundi","mardi","mercredi","jeudi","vendredi","samedi"];
+const fabTxt=id=>{const n=Array(7).fill(0),t=Array(7).fill(0);Object.entries(shop.days||{}).forEach(([d,v])=>{const w=parse(d).getDay();t[w]++;if((v.items||{})[id])n[w]++;});
+  const ws=[2,3,4,5,6,0,1].filter(w=>t[w]&&n[w]>=t[w]/2);if(!ws.length)return "";if(ws.length>=5&&ws.every((w,i)=>i===0||w===ws[i-1]+1))return "Tous les jours d'ouverture";
+  const run=ws.length>=3&&ws.every((w,i)=>i===0||w===ws[i-1]+1);if(run)return "Du "+JOURS[ws[0]]+" au "+JOURS[ws[ws.length-1]];
+  const l=ws.map(w=>JOURS[w]);const x=l.length>1?l.slice(0,-1).join(", ")+" et "+l[l.length-1]:l[0];return x[0].toUpperCase()+x.slice(1);};
+const nextFab=(id,from)=>Object.keys(shop.days||{}).sort().find(d=>d>from&&openItems(d).includes(id));
+const REM=q=>{const p=shop.products.canele;return p&&p.tiers?Math.round((1-p.tiers[q]/(q*p.tiers["1"]))*100):0;};
+const lotsHtml=(id,q)=>{const p=shop.products[id],ok=tiersOk(id)||[];return `<div class="lots">${Object.keys(p.tiers).map(Number).sort((a,b)=>a-b).map(n=>{const on=q===n,dis=!ok.includes(n),r=Math.round((1-p.tiers[n]/(n*p.tiers["1"]))*100);
+  return `<button data-lot="${id}:${n}" aria-pressed="${on}" ${dis?"disabled":""}><b>${n}</b><span>${eur(+p.tiers[n])}</span>${r>0?`<em>−${r} %</em>`:""}${dis?`<small>la veille</small>`:""}</button>`;}).join("")}</div>`;};
+
 const count=()=>Object.values(cart).length;
 const qtyTxt=(id,q)=>{if(id!=="focaccia")return q.toLocaleString("fr-FR",{maximumFractionDigits:1});const h=Math.round(q/shop.products[id].step),w=Math.floor(h/2);return (w||"")+(h%2?"½":"");};
 
@@ -578,8 +599,8 @@ function render(){
   $("fN").textContent=all.length||"15";
   $("cats").innerHTML=list.map(id=>{
     const p=shop.products[id],q=cart[id]||0,av=ids.includes(id);
-    const ctl=!ok?"":!av?`<span class="na">Pas ce jour</span>`:q?`<div class="stepper"><button data-dec="${id}" aria-label="Retirer">−</button><output>${qtyTxt(id,q)}</output><button data-inc="${id}" aria-label="Ajouter" ${canInc(id,q)?"":"disabled"}>+</button></div>`:`<button class="add" data-inc="${id}" aria-label="Ajouter ${esc(p.name)}">+</button>`;
-    return `<div class="card${ok&&!av?" off":""}${q?" on":""}"><div class="bd">${id==="froment"?`<span class="best">Meilleure vente</span>`:""}<b>${esc(p.name)}</b><small>${esc(DESC[id]||"")}</small><small>${esc(p.label||"")}</small><div class="ft"><span class="pr">${prix(p)}</span>${ctl}</div></div></div>`;}).join("")||`<p style="color:var(--muted)">La carte arrive bientôt.</p>`;
+    const nx=ok&&!av?nextFab(id,day||""):null,ctl=!ok?"":!av?`<span class="na">${nx?"Prochain : "+dayShort(nx):"Pas ce jour"}</span>`:p.tiers?"":q?`<div class="stepper"><button data-dec="${id}" aria-label="Retirer">−</button><output>${qtyTxt(id,q)}</output><button data-inc="${id}" aria-label="Ajouter" ${canInc(id,q)?"":"disabled"}>+</button></div>`:`<button class="add" data-inc="${id}" aria-label="Ajouter ${esc(p.name)}">+</button>`;
+    return `<div class="card${ok&&!av?" off":""}${q?" on":""}"><div class="bd">${id==="froment"?`<span class="best">Meilleure vente</span>`:""}<b>${esc(p.name)}</b><small>${esc(DESC[id]||"")}</small>${p.tiers&&ok&&av?"":`<small>${esc(p.label||"")}</small>`}${fabTxt(id)?`<small class="fab">Fabriqué : ${fabTxt(id).replace(/^./,c=>c.toLowerCase())}</small>`:""}<div class="ft"><span class="pr">${prix(p)}</span>${ctl}</div>${p.tiers&&ok&&av?lotsHtml(id,q):""}</div></div>`;}).join("")||`<p style="color:var(--muted)">La carte arrive bientôt.</p>`;
   bar();}
 
 function bar(){const n=count(),t=total();
@@ -594,6 +615,7 @@ function step(id,dir){const p=shop.products[id];if(!p)return;
 
 document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b||b.closest(".sheet"))return;
   if(b.dataset.day){day=b.dataset.day;render();return;}
+  if(b.dataset.lot){const [lid,n]=b.dataset.lot.split(":");if(cart[lid]===+n)delete cart[lid];else cart[lid]=+n;render();return;}
   const id=b.dataset.inc||b.dataset.dec;if(id){step(id,b.dataset.inc?1:-1);render();return;}
   if(b.id==="bag"||b.id==="barBtn")openCart();
   if(b.id==="calBtn")cal(day.slice(0,7));});
