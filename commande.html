@@ -426,7 +426,7 @@ const eur=v=>(Math.round(v*100)/100).toLocaleString("fr-FR",{minimumFractionDigi
 const parse=s=>{const [y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d);};
 const dayLong=d=>parse(d).toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"});
 const dayShort=d=>parse(d).toLocaleDateString("fr-FR",{weekday:"short",day:"numeric"});
-const MSG={ferme:"La commande en ligne est fermée pour le moment.",jour:"Ce jour n'est plus disponible.",tard:"Trop tard pour ce jour : choisissez un autre jour.",produit:"Un produit n'est plus disponible ce jour-là.",quantite:"Quantité non disponible.",contact:"Indiquez votre nom et un numéro de téléphone.",vide:"Choisissez au moins un produit.",limite:"Vous avez déjà commandé pour ce jour. Pour modifier, voyez-nous en boutique.",paiement:"Ce moyen de paiement n'est pas disponible."};
+const MSG={ferme:"La commande en ligne est fermée pour le moment.",jour:"Ce jour n'est plus disponible.",tard:"Trop tard pour ce jour : choisissez un autre jour.",produit:"Un produit n'est plus disponible ce jour-là.",quantite:"Quantité non disponible.",contact:"Indiquez votre nom et un numéro de téléphone.",vide:"Choisissez au moins un produit.",veille:"Les lots de 24 et 48 canelés se commandent au plus tard la veille.",limite:"Vous avez déjà commandé pour ce jour. Pour modifier, voyez-nous en boutique.",paiement:"Ce moyen de paiement n'est pas disponible."};
 
 // Pictos (traits simples, couleur du thème)
 const S=(p,w=24)=>`<svg viewBox="0 0 24 24" width="${w}" height="${w}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
@@ -454,7 +454,7 @@ if(new Date()>=new Date(2027,0,2)){for(const i of ["fetes"])$(i)&&$(i).remove();
 const HIDE=["meteil","khorasan","focaccia","rugbrod","brioPep"];
 // Prix affiché au kilo (pièce pour les canelés) ; le panier garde le prix réel de chaque pain
 const kg=v=>(Math.round(v*2)/2).toLocaleString("fr-FR",{maximumFractionDigits:2})+" €/kg";
-const prix=p=>{const l=String(p.label||""),pc=l.match(/(\d+)\s*pi[eè]ces?/i);if(pc)return (Math.round(p.price/+pc[1]*100)/100).toLocaleString("fr-FR",{minimumFractionDigits:2})+" € pièce";
+const prix=p=>{if(p.tiers)return eur(+p.tiers["1"]||p.price).replace(/ €$/," € pièce");const l=String(p.label||""),pc=l.match(/(\d+)\s*pi[eè]ces?/i);if(pc)return (Math.round(p.price/+pc[1]*100)/100).toLocaleString("fr-FR",{minimumFractionDigits:2})+" € pièce";
   const g=l.match(/([\d,]+)\s*(kg|g)\b/);if(!g)return eur(p.price);const w=parseFloat(g[1].replace(",","."))*(g[2]==="kg"?1:.001);return w>0?kg(p.price/(p.step<1?p.step:1)/w):eur(p.price);};
 // Ordre des pains voulu par Vincent, puis le reste dans l'ordre de l'appli
 const ORDRE=["froment","graine","fss","epeautre","blesAnciens","riz","seigle","chataigne","mie","canele","brioche"];
@@ -463,14 +463,19 @@ const rang=id=>{const i=ORDRE.indexOf(id);return i<0?100+(shop.order||[]).indexO
 const AVANT={"2026-12-24":"16 h","2026-12-31":"16 h"};
 const avant=d=>AVANT[d]?` · avant ${AVANT[d]}`:"";
 // Une ligne par produit, sous le nom
-const DESC={froment:"Froment T80 au levain",graine:"Avoine, courge, lin, sarrasin, tournesol",blesAnciens:"Farine de blés anciens",fss:"Froment, seigle et sarrasin",seigle:"Seigle · le vendredi",mie:"Moelleux, au levain",khorasan:"Farine de khorasan",epeautre:"100 % petit épeautre",meteil:"Froment, seigle, noix · le mercredi",chataigne:"Seigle et châtaigne · le jeudi",riz:"Sans gluten · le samedi",rugbrod:"Seigle et grains, à la danoise",focaccia:"Huile d'olive et olives",brioche:"Pur beurre · ven. et sam.",brioPep:"Brioche aux pépites",canele:"Rhum et vanille"};
+const DESC={froment:"Froment T80 au levain",graine:"Avoine, courge, lin, sarrasin, tournesol",blesAnciens:"Farine de blés anciens",fss:"Froment, seigle et sarrasin",seigle:"Seigle · le vendredi",mie:"Moelleux, au levain",khorasan:"Farine de khorasan",epeautre:"100 % petit épeautre",meteil:"Froment, seigle, noix · le mercredi",chataigne:"Seigle et châtaigne · le jeudi",riz:"Sans gluten · le samedi",rugbrod:"Seigle et grains, à la danoise",focaccia:"Huile d'olive et olives",brioche:"Pur beurre · ven. et sam.",brioPep:"Brioche aux pépites",canele:"Rhum et vanille · lots de 24 et 48 à commander la veille"};
 const ph=(id)=>PHOTOS.includes(id)?`<img src="img/${id}.jpg" alt="" loading="lazy">`:ART[ARTOF[id]||catOf(id)]||ART.pain;
 
 let payFail=false,shop=null,day=null,cart={},pay="place",me=store.get("vivant-client")||{},sending=false,view=null;
 const canOrder=()=>!!(shop&&shop.open&&openDays().length);
 const openItems=d=>{const now=Date.now(),it=((shop.days||{})[d]||{}).items||{};return (shop.order||[]).filter(id=>it[id]&&Date.parse(it[id])>now&&shop.products[id]);};
 const openDays=()=>Object.keys(shop.days||{}).sort().filter(d=>openItems(d).length);
-const total=()=>Object.entries(cart).reduce((s,[id,q])=>s+(shop.products[id]?q/shop.products[id].step*shop.products[id].price:0),0);
+// Prix par lots (canelés) : quantités permises = clés de p.tiers ; lots « early » à commander au plus tard la veille
+const isoNow=()=>{const n=new Date();return n.getFullYear()+"-"+String(n.getMonth()+1).padStart(2,"0")+"-"+String(n.getDate()).padStart(2,"0");};
+const tiersOk=id=>{const p=shop.products[id];if(!p||!p.tiers)return null;return Object.keys(p.tiers).map(Number).sort((a,b)=>a-b).filter(n=>!(p.early||[]).includes(n)||(day&&day>isoNow()));};
+const lineP=(id,q)=>{const p=shop.products[id];if(!p)return 0;return p.tiers?(+p.tiers[String(q)]||0):q/p.step*p.price;};
+const canInc=(id,q)=>{const t=tiersOk(id);if(t)return t.some(n=>n>q);const p=shop.products[id];return q+p.step<=p.max+1e-9;};
+const total=()=>Object.entries(cart).reduce((s,[id,q])=>s+lineP(id,q),0);
 const count=()=>Object.values(cart).length;
 const qtyTxt=(id,q)=>{if(id!=="focaccia")return q.toLocaleString("fr-FR",{maximumFractionDigits:1});const h=Math.round(q/shop.products[id].step),w=Math.floor(h/2);return (w||"")+(h%2?"½":"");};
 
@@ -487,6 +492,7 @@ async function load(){
   render();}
 
 function render(){
+  if(shop)Object.keys(cart).forEach(id=>{const t=tiersOk(id);if(t&&!t.includes(cart[id])){const m=[...t].reverse().find(x=>x<cart[id]);if(m)cart[id]=m;else delete cart[id];}});
   const ok=canOrder(),ids=ok?openItems(day):[];
   Object.keys(cart).forEach(id=>{if(!ids.includes(id))delete cart[id];});
   ["pill","pill2"].forEach(p=>{$(p).textContent=ok?"Commande ouverte":"Commande fermée";$(p).classList.toggle("on",ok);});
@@ -501,7 +507,7 @@ function render(){
   $("fN").textContent=all.length||"15";
   $("cats").innerHTML=list.map(id=>{
     const p=shop.products[id],q=cart[id]||0,av=ids.includes(id);
-    const ctl=!ok?"":!av?`<span class="na">Pas ce jour</span>`:q?`<div class="stepper"><button data-dec="${id}" aria-label="Retirer">−</button><output>${qtyTxt(id,q)}</output><button data-inc="${id}" aria-label="Ajouter" ${q+p.step>p.max+1e-9?"disabled":""}>+</button></div>`:`<button class="add" data-inc="${id}" aria-label="Ajouter ${esc(p.name)}">+</button>`;
+    const ctl=!ok?"":!av?`<span class="na">Pas ce jour</span>`:q?`<div class="stepper"><button data-dec="${id}" aria-label="Retirer">−</button><output>${qtyTxt(id,q)}</output><button data-inc="${id}" aria-label="Ajouter" ${canInc(id,q)?"":"disabled"}>+</button></div>`:`<button class="add" data-inc="${id}" aria-label="Ajouter ${esc(p.name)}">+</button>`;
     return `<div class="card${ok&&!av?" off":""}${q?" on":""}"><div class="bd">${id==="froment"?`<span class="best">Meilleure vente</span>`:""}<b>${esc(p.name)}</b><small>${esc(DESC[id]||"")}</small><small>${esc(p.label||"")}</small><div class="ft"><span class="pr">${prix(p)}</span>${ctl}</div></div></div>`;}).join("")||`<p style="color:var(--muted)">La carte arrive bientôt.</p>`;
   bar();}
 
@@ -510,6 +516,7 @@ function bar(){const n=count(),t=total();
   $("bar").hidden=!n||!!view;$("barN").textContent=n;$("barP").textContent=eur(t);}
 
 function step(id,dir){const p=shop.products[id];if(!p)return;
+  const t=tiersOk(id);if(t){const c=cart[id]||0,n=dir>0?t.find(x=>x>c):[...t].reverse().find(x=>x<c);if(n)cart[id]=n;else if(dir<0)delete cart[id];return;}
   // Demi-pain seulement en premier : 0 → 0,5 → 1 → 2 → 3…
   const c=cart[id]||0,q=p.step===.5?(dir>0?(c<1?c+.5:Math.floor(c)+1):(c<=1?c-.5:Math.ceil(c)-1)):Math.round((c+dir*p.step)*1000)/1000;
   if(q<=0)delete cart[id];else if(q<=p.max+1e-9)cart[id]=q;}
@@ -540,7 +547,7 @@ function sheet(){const bg=document.querySelector(".sheetbg");if(!bg)return;const
   if(!items.length&&view==="cart"){closeCart();return;}
   bg.innerHTML=`<div class="sheet" role="dialog" aria-modal="true" aria-label="Panier"><div class="grab"></div><div class="shd"><h2>Panier</h2><button class="x" data-close aria-label="Fermer">✕</button></div>
     <h4>Retrait</h4><div class="list"><button class="row dayrow" data-chday>${IC.cal}<div class="name"><b>${(t=>t[0].toUpperCase()+t.slice(1))(dayLong(day))}</b><small>34 rue Servan, Paris 11e${avant(day)}</small></div><span class="chg">›</span></button></div>
-    <h4>Produits</h4><div class="list">${items.map(([id,q])=>{const p=shop.products[id];return `<div class="row"><div class="name"><b>${esc(p.name)}</b><small>${eur(q/p.step*p.price)}</small></div><div class="stepper"><button data-dec="${id}" aria-label="Retirer">−</button><output>${qtyTxt(id,q)}</output><button data-inc="${id}" aria-label="Ajouter" ${q+p.step>p.max+1e-9?"disabled":""}>+</button></div></div>`;}).join("")}</div>
+    <h4>Produits</h4><div class="list">${items.map(([id,q])=>{const p=shop.products[id];return `<div class="row"><div class="name"><b>${esc(p.name)}</b><small>${eur(lineP(id,q))}</small></div><div class="stepper"><button data-dec="${id}" aria-label="Retirer">−</button><output>${qtyTxt(id,q)}</output><button data-inc="${id}" aria-label="Ajouter" ${canInc(id,q)?"":"disabled"}>+</button></div></div>`;}).join("")}</div>
     <h4>Coordonnées</h4><div class="list"><div class="row"><input id="nm" placeholder="Nom" autocomplete="name" value="${esc(me.name||"")}"></div><div class="row"><input id="ph" type="tel" inputmode="tel" placeholder="Téléphone" autocomplete="tel" value="${esc(me.phone||"")}"></div></div>
     ${shop.qonto?`<h4>Paiement</h4><div class="seg"><button data-pay="place" aria-pressed="${pay==="place"}">${IC.shop}Sur place</button><button data-pay="qonto" aria-pressed="${pay==="qonto"}">${IC.card}En ligne</button></div>`:""}
     <div class="err" id="err"></div>
