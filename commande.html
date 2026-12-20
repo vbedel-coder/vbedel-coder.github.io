@@ -348,7 +348,7 @@ input::placeholder{color:var(--muted)}
   <section id="boutique"><div class="in">
     <h2>Notre boutique</h2>
     <div class="duo">
-      <div class="panel"><div class="ic" data-ic="pin"></div><h3>34 rue Servan</h3><p>75011 Paris<br>Métro Saint-Maur, Rue Saint-Maur ou Père Lachaise</p><p style="margin-top:10px;font-weight:600">Commandes par SMS uniquement au <a href="sms:+33759708618" style="white-space:nowrap">07 59 70 86 18</a>, pas d'appels.</p><p style="margin-top:14px"><a class="cta ghost" style="padding:0" href="https://maps.apple.com/?q=Vivant&amp;address=34+rue+Servan,+75011+Paris">Itinéraire ›</a></p></div>
+      <div class="panel"><div class="ic" data-ic="pin"></div><h3>34 rue Servan</h3><p>75011 Paris<br>Métro Saint-Maur, Rue Saint-Maur ou Père Lachaise</p><p style="margin-top:14px"><a class="cta ghost" style="padding:0" href="https://maps.apple.com/?q=Vivant&amp;address=34+rue+Servan,+75011+Paris">Itinéraire ›</a></p></div>
       <div class="panel"><div class="ic" data-ic="cal"></div><h3>Horaires</h3><p>Mardi 16 h – 19 h 30<br>Mercredi au vendredi 12 h – 19 h 30<br>Samedi 10 h – 13 h 30<br>Fermé dimanche et lundi</p><p class="fetes2">24 et 31 déc. : 10 h – 19 h 30, retrait des commandes avant 16 h<br>Fermé du 25 au 30 déc. et le 1er janv.</p><p style="margin-top:14px"><span class="pill" id="pill2">…</span></p></div>
     </div>
     <div class="trust" id="trust"></div>
@@ -376,7 +376,7 @@ const eur=v=>(Math.round(v*100)/100).toLocaleString("fr-FR",{minimumFractionDigi
 const parse=s=>{const [y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d);};
 const dayLong=d=>parse(d).toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"});
 const dayShort=d=>parse(d).toLocaleDateString("fr-FR",{weekday:"short",day:"numeric"});
-const MSG={ferme:"La commande en ligne est fermée pour le moment.",jour:"Ce jour n'est plus disponible.",tard:"Trop tard pour ce jour : choisissez un autre jour.",produit:"Un produit n'est plus disponible ce jour-là.",quantite:"Quantité non disponible.",contact:"Indiquez votre nom et un numéro de téléphone.",vide:"Choisissez au moins un produit.",limite:"Vous avez déjà commandé pour ce jour : envoyez-nous un SMS au 07 59 70 86 18 pour modifier.",paiement:"Ce moyen de paiement n'est pas disponible."};
+const MSG={ferme:"La commande en ligne est fermée pour le moment.",jour:"Ce jour n'est plus disponible.",tard:"Trop tard pour ce jour : choisissez un autre jour.",produit:"Un produit n'est plus disponible ce jour-là.",quantite:"Quantité non disponible.",contact:"Indiquez votre nom et un numéro de téléphone.",vide:"Choisissez au moins un produit.",limite:"Vous avez déjà commandé pour ce jour. Pour modifier, voyez-nous en boutique.",paiement:"Ce moyen de paiement n'est pas disponible."};
 
 // Pictos (traits simples, couleur du thème)
 const S=(p,w=24)=>`<svg viewBox="0 0 24 24" width="${w}" height="${w}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
