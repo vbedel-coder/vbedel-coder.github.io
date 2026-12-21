@@ -542,13 +542,13 @@ if(new Date()>=new Date(2027,0,2)){for(const i of ["fetes"])$(i)&&$(i).remove();
 // Produits retirés de la vitrine
 // Poids affichés donnés par Vincent (20/12/2026)
 const POIDS={mie:"≈ 500 g",riz:"≈ 900 g",epeautre:"≈ 900 g"};
-const HIDE=["khorasan","rugbrod","brioPep"];
+const HIDE=["rugbrod","brioPep"];
 // Prix affiché au kilo (pièce pour les canelés) ; le panier garde le prix réel de chaque pain
 const kg=v=>(Math.round(v*2)/2).toLocaleString("fr-FR",{maximumFractionDigits:2})+" €/kg";
 const prix=p=>{if(p.tiers&&p.perKg)return kg(p.perKg);if(p.tiers)return eur(+p.tiers["1"]||p.price).replace(/ €$/," € pièce");const l=String(p.label||""),pc=l.match(/(\d+)\s*pi[eè]ces?/i);if(pc)return (Math.round(p.price/+pc[1]*100)/100).toLocaleString("fr-FR",{minimumFractionDigits:2})+" € pièce";
   const g=l.match(/([\d,]+)\s*(kg|g)\b/);if(!g)return eur(p.price);const w=parseFloat(g[1].replace(",","."))*(g[2]==="kg"?1:.001);return w>0?kg(p.price/(p.step<1?p.step:1)/w):eur(p.price);};
 // Ordre des pains voulu par Vincent, puis le reste dans l'ordre de l'appli
-const ORDRE=["froment","graine","fss","blesAnciens","focaccia","epeautre","riz","seigle","chataigne","meteil","brioche","mie","canele"];
+const ORDRE=["froment","graine","fss","blesAnciens","focaccia","epeautre","riz","seigle","chataigne","meteil","khorasan","brioche","mie","canele"];
 const rang=id=>{const i=ORDRE.indexOf(id);return i<0?100+(shop.order||[]).indexOf(id):i;};
 // Heure limite de retrait pour certains jours (affichée au panier et à la confirmation)
 const AVANT={"2026-12-24":"16 h","2026-12-31":"16 h"};
@@ -565,6 +565,7 @@ riz:"farines bio (riz 67 %, sarrasin 33 %), eau, levain naturel, psyllium, sel",
 seigle:"farines bio (seigle 91 %, blé T80 9 %), eau, levain naturel, sel",
 chataigne:"farines bio (seigle 41 %, blé T80 37 %, châtaigne 22 %), eau, levain naturel, sel",
 meteil:"farines bio (blé T80 63 %, seigle 37 %), eau, levain naturel, noix, sel",
+khorasan:"farines bio (khorasan T80 73 %, blé T80 27 %), eau, levain naturel, sel",
 mie:"farines bio (blé T65 90 %, blé T80 10 %), eau, lait demi-écrémé, levain naturel, sucre de canne blond, beurre, sel, levure",
 brioche:"farines bio (blé T65 90 %, blé T80 10 %), œufs, beurre, sucre, levain naturel, levure, sel",
 canele:"lait, farine de blé T80 bio, sucre, œufs, beurre, rhum, vanille"};
@@ -588,7 +589,7 @@ const total=()=>Object.entries(cart).reduce((s,[id,q])=>s+lineP(id,q),0);
 // Jours de fabrication de chaque produit, tirés des jours de retrait publiés par l'appli
 const JOURS=["dimanche","lundi","mardi","mercredi","jeudi","vendredi","samedi"];
 // Jours donnés par Vincent (20/12/2026), prioritaires sur le calcul
-const FAB={froment:"du mardi au samedi, dès l'ouverture",focaccia:"du mardi au samedi, dès l'ouverture",graine:"du mardi au samedi, dès l'ouverture",fss:"du mardi au samedi, dès l'ouverture",blesAnciens:"du mardi au samedi, dès l'ouverture",riz:"du mardi au vendredi, dès 16 h",seigle:"le vendredi, dès 16 h",chataigne:"le jeudi, dès 16 h",epeautre:"du mardi au vendredi, dès 16 h",mie:"du mardi au vendredi, dès 16 h",brioche:"du mercredi au samedi"};
+const FAB={froment:"du mardi au samedi, dès l'ouverture",focaccia:"du mardi au samedi, dès l'ouverture",graine:"du mardi au samedi, dès l'ouverture",fss:"du mardi au samedi, dès l'ouverture",blesAnciens:"du mardi au samedi, dès l'ouverture",riz:"du mardi au vendredi, dès 16 h",seigle:"le vendredi, dès 16 h",chataigne:"le jeudi, dès 16 h",epeautre:"du mardi au vendredi, dès 16 h",mie:"du mardi au vendredi, dès 16 h",brioche:"du mercredi au samedi",khorasan:"le samedi, dès l'ouverture"};
 // Méteil : le mercredi dès 16 h, et exceptionnellement le jeu. 24/12 dès l'ouverture (Vincent, 21/12/2026)
 if(new Date()<new Date(2026,11,25))FAB.meteil="le mercredi dès 16 h, et le jeudi 24 dès l'ouverture";else FAB.meteil="le mercredi, dès 16 h";
 const fabTxt=id=>{if(FAB[id])return FAB[id];const n=Array(7).fill(0),t=Array(7).fill(0);Object.entries(shop.days||{}).forEach(([d,v])=>{const w=parse(d).getDay();t[w]++;if((v.items||{})[id])n[w]++;});
