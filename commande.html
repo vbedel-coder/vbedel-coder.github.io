@@ -323,8 +323,8 @@ footer a{text-decoration:none;display:block;padding:2px 0}
 .shd h2{font-size:24px;margin:0}
 .x{width:32px;height:32px;border-radius:16px;border:0;background:var(--fill);font-size:17px;display:flex;align-items:center;justify-content:center}
 .sheet select#hr{width:100%;border:0;background:transparent;font:inherit;font-size:17px;color:var(--ink);padding:0;-webkit-appearance:none;appearance:none}
-.ups{margin:10px 0 0;background:var(--surface);border:1px dashed var(--line);border-radius:14px;padding:12px 14px}.ups b{display:block;font-size:15px}.ups small{display:block;color:var(--muted);font-size:13px;margin:2px 0 8px}
-.upb{display:flex;gap:8px;flex-wrap:wrap}.upb button{border:1px solid var(--ink);background:#fff;color:var(--ink);border-radius:4px;padding:8px 12px;font:inherit;font-size:14px;font-weight:600}.upb em{font-style:normal;color:var(--acc)}
+.ups{margin:14px 0 0;border-top:1px solid var(--line);padding:16px 0 4px}.ups h5{margin:0;font-size:12px;letter-spacing:.14em;text-transform:uppercase;font-weight:600}.ups p{margin:4px 0 12px;color:var(--muted);font-size:13px}
+.upb{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.upc{display:flex;flex-direction:column;align-items:center;text-align:center;gap:2px}.upi{position:relative;width:100%;aspect-ratio:1;background:#f3efe6;border-radius:6px;display:grid;place-items:center;color:var(--ink);margin-bottom:6px}.upi img{width:40%;height:auto}.upi i{position:absolute;top:6px;left:6px;font-style:normal;font-size:11px;font-weight:600;background:var(--ink);color:#fff;padding:2px 5px;border-radius:3px}.upc b{font-size:14px;text-transform:none}.upc span{font-size:13px;color:var(--muted)}.upc button{margin-top:6px;width:100%;border:1px solid var(--ink);background:#fff;color:var(--ink);border-radius:4px;padding:7px 4px;font:inherit;font-size:13px;font-weight:600}.upc button:active{background:var(--ink);color:#fff}
 .sheet h4{font-size:13px;text-transform:uppercase;letter-spacing:.02em;color:var(--muted);font-weight:600;margin:18px 4px 8px}
 .list{background:var(--surface);border-radius:14px;overflow:hidden}
 .row{display:flex;align-items:center;gap:12px;padding:11px 16px;border-top:1px solid var(--line);min-height:50px}
@@ -611,10 +611,11 @@ const APX=id=>id==="focaccia"?"≈ ":"";
 // Créneaux de passage (toutes les 30 min) selon les horaires du jour ; dès 16 h en semaine si le panier contient un pain de 16 h
 const slots=()=>{if(!day)return [];const w=parse(day).getDay(),F={"2026-12-24":[10,16],"2026-12-31":[10,16]}[day]||{2:[16,19.5],3:[12,19.5],4:[12,19.5],5:[12,19.5],6:[10,13.5]}[w];if(!F)return [];
   let [a,z]=F;if(w>=2&&w<=5&&!AVANT[day]&&Object.keys(cart).some(id=>/16 h/.test(FAB[id]||"")))a=Math.max(a,16);const out=[];for(let t=a;t<z;t+=.5)out.push(Math.floor(t)+" h "+(t%1?"30":"00"));return out;};
+const CANICO=`<img src="img/canele.png" alt="" width="60" height="72">`;
 const upsell=()=>{const p=shop.products.canele;if(!p||!p.tiers||!day||!openItems(day).includes("canele"))return "";const ok=tiersOk("canele")||[],q=cart.canele||0;
-  const opt=q?ok.filter(n=>n>q).slice(0,1):ok.filter(n=>n===1||n===6);if(!opt.length)return "";
+  const opt=(q?ok.filter(n=>n>q):ok).slice(0,3);if(!opt.length)return "";
   const r=n=>p.tiers["1"]?Math.round((1-p.tiers[n]/(n*p.tiers["1"]))*100):0;
-  return `<div class="ups"><b>${q?"Encore quelques canelés ?":"Un petit plus ?"}</b><small>Canelés au rhum et à la vanille.</small><div class="upb">${opt.map(n=>`<button data-up="${n}">${q?"Passer à ":"+ "}${n} canelé${n>1?"s":""} · ${eur(+p.tiers[n])}${r(n)>0?` <em>−${r(n)} %</em>`:""}</button>`).join("")}</div></div>`;};
+  return `<div class="ups"><div class="upb">${opt.map(n=>`<div class="upc"><div class="upi">${CANICO}${r(n)>0?`<i>−${r(n)} %</i>`:""}</div><b>${n} canelé${n>1?"s":""}</b><span>${eur(+p.tiers[n])}</span><button data-up="${n}">${q?"Passer à "+n:"Ajouter"}</button></div>`).join("")}</div></div>`;};
 const lotLb=(p,n)=>p.perKg?(n<1?Math.round(n*1000)+" g":String(n).replace(".",",")+" kg"):n+" pièce"+(n>1?"s":"");
 const lotsHtml=(id,q)=>{const p=shop.products[id],ok=tiersOk(id)||[],ks=Object.keys(p.tiers).map(Number).sort((a,b)=>a-b);let sel=msel[id];if(!ok.includes(sel))sel=msel[id]=ok.includes(q)?q:ok[0];
   return `<div class="lots">${ks.map(n=>{const on=sel===n,dis=!ok.includes(n),r=p.tiers["1"]?Math.round((1-p.tiers[n]/(n*p.tiers["1"]))*100):0,lb=lotLb(p,n);
