@@ -225,6 +225,7 @@ body[data-tab]{--tint:var(--acc);--tint-fill:var(--acc);--tint-soft:color-mix(in
 .head .tabs{position:static;box-shadow:none;margin:0 0 8px}
 .head #week{margin:0 0 8px}.head #week button{width:34px;height:34px;font-size:22px}.head #week span{font-size:16px}
 .head .days{margin-bottom:0}
+.days button.shut{background:var(--fill2);color:var(--muted);box-shadow:none;opacity:.55}.days button.shut[aria-pressed="true"]{background:var(--muted);color:#fff;opacity:.8}
 html{scroll-padding-top:var(--hh,12px)}details.card{scroll-margin-top:var(--hh,12px)}
 :root{padding-top:0!important}.wrap{padding-top:0}
 .head #sync{position:absolute;left:3px;top:calc(env(safe-area-inset-top,0px) + 19px);margin:0;font-size:0;line-height:0;width:8px;height:8px}.head #sync::before{margin:0;vertical-align:top}
@@ -1037,7 +1038,7 @@ function renderHead(){document.body.dataset.tab=tab;
   if(dated){const a=parse(wk),z=parse(addDays(wk,4));
     document.getElementById("wLabel").textContent=`Du ${a.getDate()}${a.getMonth()!==z.getMonth()?" "+MONTHS[a.getMonth()]:""} au ${z.getDate()} ${MONTHS[z.getMonth()]}`;}
   const el=document.getElementById("days");el.innerHTML="";
-  (tab==="P"?PDAYS:SDAYS).forEach(d=>{const b=document.createElement("button");b.innerHTML=d+(dated?`<small>${parse(dateOf(d)).getDate()}</small>`:"");b.title=DAYNAMES[d];if(dated&&dateOf(d)===iso(new Date())){b.classList.add("today");b.insertAdjacentHTML("beforeend",`<i class="tdl">auj.</i>`);}if(tab==="V"){const n=orders.filter(o=>o.date===dateOf(d)&&!o.done).length;if(n){b.insertAdjacentHTML("beforeend",`<span class="dbadge" role="button" aria-label="${n} commande${n>1?"s":""}">${n}</span>`);b.querySelector(".dbadge").onclick=e=>{e.stopPropagation();sday=d;draft=null;editCmd=true;editBilan=false;editBreads=false;save();render();};}}if(tab==="V"&&isHol(dateOf(d)))b.classList.add("hol");
+  (tab==="P"?PDAYS:SDAYS).forEach(d=>{const b=document.createElement("button");b.innerHTML=d+(dated?`<small>${parse(dateOf(d)).getDate()}</small>`:"");b.title=DAYNAMES[d];if(dated&&dateOf(d)===iso(new Date())){b.classList.add("today");b.insertAdjacentHTML("beforeend",`<i class="tdl">auj.</i>`);}if(tab==="V"){const n=orders.filter(o=>o.date===dateOf(d)&&!o.done).length;if(n){b.insertAdjacentHTML("beforeend",`<span class="dbadge" role="button" aria-label="${n} commande${n>1?"s":""}">${n}</span>`);b.querySelector(".dbadge").onclick=e=>{e.stopPropagation();sday=d;draft=null;editCmd=true;editBilan=false;editBreads=false;save();render();};}}if(tab==="V"&&isHol(dateOf(d)))b.classList.add("hol");if(dated&&isClosed(dateOf(d)))b.classList.add("shut");
     b.setAttribute("aria-pressed",d===({V:sday,O:oday,P:pday,C:cday}[tab]));
     b.onclick=()=>{if(tab==="V"){sday=d;draft=null;}else if(tab==="O")oday=d;else if(tab==="C")cday=d;else pday=d;save();render();};el.appendChild(b);});
 }
