@@ -103,6 +103,8 @@ update public.shop set data=jsonb_set(data,'{products,focaccia}',(data->'product
   where id=1 and data->'products' ? 'focaccia' and not (data->'products'->'focaccia' ? 'tiers');
 update public.shop set data=jsonb_set(data,'{products,epeautre,price}','6.3'::jsonb) where id=1 and (data->'products'->'epeautre'->>'price')::numeric=6;
 update public.shop set data=jsonb_set(data,'{products,focaccia,perKg}','12'::jsonb) where id=1 and (data->'products'->'focaccia'->>'perKg')::numeric=12.5;
+update public.shop set data=jsonb_set(data,'{products,focaccia}',(data->'products'->'focaccia')||'{"max":3.2,"label":"200 g · 400 g · 800 g · 1,6 kg · 3,2 kg","tiers":{"0.2":2.5,"0.4":5,"0.8":10,"1.6":20,"3.2":40}}'::jsonb)
+  where id=1 and data->'products'->'focaccia' ? 'tiers' and not (data->'products'->'focaccia'->'tiers' ? '3.2');
 update public.shop set data=jsonb_set(data,'{products,brioche}',(data->'products'->'brioche')||jsonb_build_object('price',(data->'products'->'brioche'->>'price')::numeric/2,'step',0.5,'max',10))
   where id=1 and (data->'products'->'brioche'->>'step')::numeric=1;
 
