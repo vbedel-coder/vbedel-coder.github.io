@@ -766,10 +766,13 @@ const ccLabel=id=>id==="focaccia"?`½ plaque · ≈ ${num(FOC)} kg`:id==="canele
 const ccPrice=id=>Math.round(((id==="focaccia"||id==="canele")?(salePrice(id)||0)*ccStep(id):unitTTC(id)*(CC_HALF.includes(id)?.5:1))*100)/100;
 // Commande possible jusqu'au jour du retrait à midi (pas d'heure limite liée à la production : la commande ne change pas la production)
 const ccUntil=date=>{const x=parse(date);x.setHours(12,0,0,0);return x;};
+// Produits commandables en ligne un jour où ils ne sont pas planifiés (la commande ne change pas la production)
+// Méteil aux noix fait le mer. 23/12 pour le jeu. 24 : vendu aussi le 23 dès 16 h (Vincent, 21/12/2026)
+const CC_PLUS={"2026-12-23":["meteil"]};
 function ccData(){const now=new Date(),today=iso(now),days={},products={};
   const ids=pIds().filter(id=>!ccOff(id)&&ccPrice(id)>0);
   for(let i=0;i<=ccW()*7;i++){const d=addDays(today,i),wd=wdOf(d);if(!wd||isClosed(d))continue;const it={};
-    ids.forEach(id=>{if(blocked(wd,id)||!(shopAt(d,id)>0))return;const u=ccUntil(d,id);if(u>now)it[id]=u.toISOString();});
+    ids.forEach(id=>{if(blocked(wd,id)||!(shopAt(d,id)>0||(CC_PLUS[d]||[]).includes(id)))return;const u=ccUntil(d,id);if(u>now)it[id]=u.toISOString();});
     if(Object.keys(it).length)days[d]={items:it};}
   ids.forEach(id=>{products[id]={name:R[id].name,price:ccPrice(id),step:ccStep(id),max:ccMax(id),label:ccLabel(id)};});
   // Canelés en ligne : prix par lots validés par Vincent (20/12/2026), lots de 24 et 48 à commander au plus tard la veille
