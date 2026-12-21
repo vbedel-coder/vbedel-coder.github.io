@@ -518,7 +518,7 @@ const eur=v=>(Math.round(v*100)/100).toLocaleString("fr-FR",{minimumFractionDigi
 const parse=s=>{const [y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d);};
 const dayLong=d=>parse(d).toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"});
 const dayShort=d=>parse(d).toLocaleDateString("fr-FR",{weekday:"short",day:"numeric"});
-const MSG={ferme:"La commande en ligne est fermée pour le moment.",jour:"Ce jour n'est plus disponible.",tard:"Trop tard pour ce jour : choisissez un autre jour.",produit:"Un produit n'est plus disponible ce jour-là.",quantite:"Quantité non disponible.",contact:"Indiquez votre nom et un numéro de téléphone.",vide:"Choisissez au moins un produit.",veille:"Les lots de 24 et 48 canelés se commandent au plus tard la veille.",limite:"Vous avez déjà commandé pour ce jour. Pour modifier, voyez-nous en boutique.",paiement:"Ce moyen de paiement n'est pas disponible."};
+const MSG={ferme:"La commande en ligne est fermée pour le moment.",jour:"Ce jour n'est plus disponible.",tard:"Trop tard pour ce jour : choisissez un autre jour.",produit:"Un produit n'est plus disponible ce jour-là.",quantite:"Quantité non disponible.",contact:"Indiquez votre nom et un numéro de téléphone.",vide:"Choisissez au moins un produit.",veille:"Les lots de 24 et 48 canelés se commandent au plus tard la veille à 19 h.",limite:"Vous avez déjà commandé pour ce jour. Pour modifier, voyez-nous en boutique.",paiement:"Ce moyen de paiement n'est pas disponible."};
 
 // Pictos (traits simples, couleur du thème)
 const S=(p,w=24)=>`<svg viewBox="0 0 24 24" width="${w}" height="${w}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
@@ -583,9 +583,13 @@ const FETES=["2026-12-23","2026-12-24","2026-12-31","2027-01-02"];
 const jvOk=(id,d)=>FETES.includes(d)||!JV[id]||JV[id].includes(parse(d).getDay());
 const openItems=d=>{const now=Date.now(),it=((shop.days||{})[d]||{}).items||{};return (shop.order||[]).filter(id=>it[id]&&Date.parse(it[id])>now&&shop.products[id]&&jvOk(id,d));};
 const openDays=()=>Object.keys(shop.days||{}).sort().filter(d=>openItems(d).length);
-// Prix par lots (canelés) : quantités permises = clés de p.tiers ; lots « early » à commander au plus tard la veille
+// Prix par lots (canelés) : quantités permises = clés de p.tiers ; lots « early » à commander au plus tard la veille à 19 h
 const isoNow=()=>{const n=new Date();return n.getFullYear()+"-"+String(n.getMonth()+1).padStart(2,"0")+"-"+String(n.getDate()).padStart(2,"0");};
-const tiersOk=id=>{const p=shop.products[id];if(!p||!p.tiers)return null;return Object.keys(p.tiers).map(Number).sort((a,b)=>a-b).filter(n=>!(p.early||[]).includes(n)||(day&&day>isoNow()));};
+// Lots « early » : jusqu'à la veille du retrait, 19 h (heure de Paris)
+const parisNow=()=>{const o=Object.fromEntries(new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/Paris",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",hourCycle:"h23"}).formatToParts(new Date()).map(x=>[x.type,x.value]));return{d:o.year+"-"+o.month+"-"+o.day,h:+o.hour};};
+const veille=d=>{const t=new Date(d+"T12:00:00Z");t.setUTCDate(t.getUTCDate()-1);return t.toISOString().slice(0,10);};
+const earlyOk=d=>{if(!d)return false;const n=parisNow(),v=veille(d);return n.d<v||(n.d===v&&n.h<19);};
+const tiersOk=id=>{const p=shop.products[id];if(!p||!p.tiers)return null;const e=earlyOk(day);return Object.keys(p.tiers).map(Number).sort((a,b)=>a-b).filter(n=>!(p.early||[]).includes(n)||e);};
 const lineP=(id,q)=>{const p=shop.products[id];if(!p)return 0;return p.tiers?(+p.tiers[String(q)]||0):q/p.step*p.price;};
 const canInc=(id,q)=>{const t=tiersOk(id);if(t)return t.some(n=>n>q);const p=shop.products[id];return q+p.step<=p.max+1e-9;};
 const total=()=>Object.entries(cart).reduce((s,[id,q])=>s+lineP(id,q),0);
@@ -614,7 +618,7 @@ const upsell=()=>{const p=shop.products.canele;if(!p||!p.tiers||!day||!openItems
 const lotLb=(p,n)=>p.perKg?(n<1?Math.round(n*1000)+" g":String(n).replace(".",",")+" kg"):n+" pièce"+(n>1?"s":"");
 const lotsHtml=(id,q)=>{const p=shop.products[id],ok=tiersOk(id)||[],ks=Object.keys(p.tiers).map(Number).sort((a,b)=>a-b);let sel=msel[id];if(!ok.includes(sel))sel=msel[id]=ok.includes(q)?q:ok[0];
   return `<div class="lots">${ks.map(n=>{const on=sel===n,dis=!ok.includes(n),r=p.tiers["1"]?Math.round((1-p.tiers[n]/(n*p.tiers["1"]))*100):0,lb=lotLb(p,n);
-  return `<button data-mk="${id}:l:${n}" aria-pressed="${on}" ${dis?"disabled":""}><b>${p.perKg?lb:n+(n>1?" canelés":" canelé")}</b>${dis?`<small>à commander la veille</small>`:r>0?`<em>−${r} %</em>`:""}<span>${APX(id)}${eur(+p.tiers[n])}</span></button>`;}).join("")}</div>
+  return `<button data-mk="${id}:l:${n}" aria-pressed="${on}" ${dis?"disabled":""}><b>${p.perKg?lb:n+(n>1?" canelés":" canelé")}</b>${dis?`<small>à commander la veille avant 19 h</small>`:r>0?`<em>−${r} %</em>`:""}<span>${APX(id)}${eur(+p.tiers[n])}</span></button>`;}).join("")}</div>
   <div class="madd"><button class="mgo" data-mk="${id}:add:1" ${sel==null||sel===q?"disabled":""}>${q&&sel!==q?"Remplacer":"Ajouter"} · ${APX(id)}${eur(sel!=null?+p.tiers[sel]:0)}</button></div>
   ${q?`<div class="mtot"><span>Au panier : ${lotLb(p,q)} · <b>${APX(id)}${eur(lineP(id,q))}</b></span><button data-mk="${id}:clr:1">Retirer</button></div>`:""}`;};
 const plainHtml=(id,q)=>{const p=shop.products[id],n=mq[id]||1,room=Math.floor((p.max-q)/p.step+1e-9);
@@ -664,7 +668,7 @@ function render(){
   $("cats").innerHTML=list.map(id=>{
     const p=shop.products[id],q=cart[id]||0,av=ids.includes(id);
     const nx=ok&&!av?nextFab(id,day||""):null,ctl=!ok?"":!av?`<span class="na">${nx?"Prochain : "+dayShort(nx):"Pas ce jour"}</span>`:true?"":q?`<div class="stepper"><button data-dec="${id}" aria-label="Retirer">−</button><output>${qtyTxt(id,q)}</output><button data-inc="${id}" aria-label="Ajouter" ${canInc(id,q)?"":"disabled"}>+</button></div>`:`<button class="add" data-inc="${id}" aria-label="Ajouter ${esc(p.name)}">+</button>`;
-    return `<div class="card${ok&&!av?" off":""}${q?" on":""}"><div class="bd">${id==="froment"?`<span class="best">Meilleure vente</span>`:""}<b>${esc(p.name)}</b>${ING[id]?(id==="canele"?`<small>Lots de 24 et 48 à commander la veille</small>`:""):`<small>${esc(DESC[id]||"")}</small>`}${ING[id]?`<small class="ing">Ingrédients : ${esc(ING[id])}.</small>`:""}${(p.tiers||isM(id))&&ok&&av?"":`<small>${esc(p.label||"")}</small>`}${fabTxt(id)?`<small class="fab">Disponible : ${fabTxt(id).replace(/^./,c=>c.toLowerCase())}</small>`:""}${p.tiers&&!p.perKg&&ok&&av?"":`<div class="ft"><span class="pr">${prix(p)}</span>${ctl}</div>`}${ok&&av?(p.tiers?lotsHtml(id,q):isM(id)?micheHtml(id,q):plainHtml(id,q)):""}</div></div>`;}).join("")||`<p style="color:var(--muted)">La carte arrive bientôt.</p>`;
+    return `<div class="card${ok&&!av?" off":""}${q?" on":""}"><div class="bd">${id==="froment"?`<span class="best">Meilleure vente</span>`:""}<b>${esc(p.name)}</b>${ING[id]?(id==="canele"?`<small>Lots de 24 et 48 à commander la veille avant 19 h</small>`:""):`<small>${esc(DESC[id]||"")}</small>`}${ING[id]?`<small class="ing">Ingrédients : ${esc(ING[id])}.</small>`:""}${(p.tiers||isM(id))&&ok&&av?"":`<small>${esc(p.label||"")}</small>`}${fabTxt(id)?`<small class="fab">Disponible : ${fabTxt(id).replace(/^./,c=>c.toLowerCase())}</small>`:""}${p.tiers&&!p.perKg&&ok&&av?"":`<div class="ft"><span class="pr">${prix(p)}</span>${ctl}</div>`}${ok&&av?(p.tiers?lotsHtml(id,q):isM(id)?micheHtml(id,q):plainHtml(id,q)):""}</div></div>`;}).join("")||`<p style="color:var(--muted)">La carte arrive bientôt.</p>`;
   bar();}
 
 function bar(){const n=count(),t=total();

@@ -78,11 +78,11 @@ begin
     if pr is null or d->'items'->>k is null then raise exception 'produit'; end if;
     if now() > (d->'items'->>k)::timestamptz then raise exception 'tard'; end if;
     if pr ? 'tiers' then
-      -- Prix par lots (canelés) : seules les quantités de la grille, certains lots à commander au plus tard la veille
+      -- Prix par lots (canelés) : seules les quantités de la grille, certains lots à commander au plus tard la veille à 19 h
       -- Clé de la grille : entier pour les canelés (« 6 »), décimale pour la focaccia en kg (« 0.2 »)
       tk:=case when q=round(q) then q::int::text else trim(trailing '0' from q::text) end;
       if pr->'tiers'->>tk is null then raise exception 'quantite'; end if;
-      if q=round(q) and coalesce(pr->'early','[]'::jsonb) @> to_jsonb(q::int) and now() >= (p_pickup::timestamp at time zone 'Europe/Paris') then raise exception 'veille'; end if;
+      if q=round(q) and coalesce(pr->'early','[]'::jsonb) @> to_jsonb(q::int) and now() >= (((p_pickup - 1)::timestamp + time '19:00') at time zone 'Europe/Paris') then raise exception 'veille'; end if;
       clean:=clean||jsonb_build_object(k,q); tot:=tot+(pr->'tiers'->>tk)::numeric; n:=n+1;
     else
       if q>(pr->>'max')::numeric or abs(q/(pr->>'step')::numeric-round(q/(pr->>'step')::numeric))>0.001 then raise exception 'quantite'; end if;
