@@ -323,7 +323,7 @@ footer a{text-decoration:none;display:block;padding:2px 0}
 .shd h2{font-size:24px;margin:0}
 .x{width:32px;height:32px;border-radius:16px;border:0;background:var(--fill);font-size:17px;display:flex;align-items:center;justify-content:center}
 .sheet select#hr{width:100%;border:0;background:transparent;font:inherit;font-size:17px;color:var(--ink);padding:0;-webkit-appearance:none;appearance:none}
-.h16{margin:6px 4px 0;font-size:13px;color:var(--muted)}
+.h16{margin:6px 4px 0;font-size:13px;color:var(--muted)}.h16:empty{display:none}.h16.warn{color:#a0281e;font-weight:600}
 .ups{margin:14px 0 0;border-top:1px solid var(--line);padding:16px 0 4px}.ups h5{margin:0;font-size:12px;letter-spacing:.14em;text-transform:uppercase;font-weight:600}.ups p{margin:4px 0 12px;color:var(--muted);font-size:13px}
 .upb{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.upc{display:flex;flex-direction:column;align-items:center;text-align:center;gap:2px}.upi{position:relative;width:100%;aspect-ratio:1;background:#f3efe6;border-radius:6px;display:grid;place-items:center;color:var(--ink);margin-bottom:6px}.upi img{width:40%;height:auto}.upi i{position:absolute;top:6px;left:6px;font-style:normal;font-size:11px;font-weight:600;background:var(--ink);color:#fff;padding:2px 5px;border-radius:3px}.upc b{font-size:14px;text-transform:none}.upc span{font-size:13px;color:var(--muted)}.upc button{margin-top:6px;width:100%;border:1px solid var(--ink);background:#fff;color:var(--ink);border-radius:4px;padding:7px 4px;font:inherit;font-size:13px;font-weight:600}.upc button:active{background:var(--ink);color:#fff}
 .sheet h4{font-size:13px;text-transform:uppercase;letter-spacing:.02em;color:var(--muted);font-weight:600;margin:18px 4px 8px}
@@ -611,9 +611,11 @@ const APX=id=>id==="focaccia"?"≈ ":"";
 // Panier : petit plus canelés (achat d'impulsion), seulement si les canelés sont proposés ce jour-là
 // Créneaux de passage (toutes les 30 min) selon les horaires du jour ; dès 16 h en semaine si le panier contient un pain de 16 h
 // Pains qui sortent à 16 h dans le panier (jours de semaine hors veilles de fêtes)
-const late16=()=>{if(!day)return [];const w=parse(day).getDay();if(w<2||w>5||AVANT[day])return [];return Object.keys(cart).filter(id=>/16 h/.test(FAB[id]||"")).map(id=>(shop.products[id]?.name||id).replace(/\s*\(.*\)/,""));};
+const late16=()=>{if(!day)return [];const w=parse(day).getDay();if(w<3||w>5||AVANT[day])return [];return Object.keys(cart).filter(id=>/16 h/.test(FAB[id]||"")).map(id=>(shop.products[id]?.name||id).replace(/\s*\(.*\)/,""));};
+const h16txt=h=>{const l=late16();if(!l.length)return "";const n=l.length>1?l.slice(0,-1).join(", ")+" et "+l.at(-1):l[0],tot=l.length>1?"disponibles":"disponible";
+  return esc(n)+" "+tot+" à partir de 16 h."+(h&&parseInt(h)<16?" Choisissez un passage après 16 h pour "+(l.length>1?"les":"le")+" récupérer.":"");};
 const slots=()=>{if(!day)return [];const w=parse(day).getDay(),F={"2026-12-24":[10,16],"2026-12-31":[10,16]}[day]||{2:[16,19.5],3:[12,19.5],4:[12,19.5],5:[12,19.5],6:[10,13.5]}[w];if(!F)return [];
-  let [a,z]=F;if(w>=2&&w<=5&&!AVANT[day]&&Object.keys(cart).some(id=>/16 h/.test(FAB[id]||"")))a=Math.max(a,16);const out=[];for(let t=a;t<z;t+=.5)out.push(Math.floor(t)+" h "+(t%1?"30":"00"));return out;};
+  let [a,z]=F;const out=[];for(let t=a;t<z;t+=.5)out.push(Math.floor(t)+" h "+(t%1?"30":"00"));return out;};
 const CANICO=`<img src="img/canele.png" alt="" width="60" height="72">`;
 const upsell=()=>{const p=shop.products.canele;if(!p||!p.tiers||!day||!openItems(day).includes("canele"))return "";const ok=tiersOk("canele")||[],q=cart.canele||0;
   const opt=(q?ok.filter(n=>n>q):ok).slice(0,3);if(!opt.length)return "";
@@ -706,7 +708,7 @@ function cal(m){const ds=openDays(),months=[...new Set(ds.map(d=>d.slice(0,7)))]
 // Panier et validation
 function openCart(){view="cart";let bg=document.querySelector(".sheetbg");
   if(!bg){bg=document.createElement("div");bg.className="sheetbg";document.body.appendChild(bg);
-    bg.addEventListener("click",sheetClick);bg.addEventListener("input",keep);}
+    bg.addEventListener("click",sheetClick);bg.addEventListener("input",keep);bg.addEventListener("change",e=>{if(e.target.id!=="hr")return;keep();const x=$("h16");if(x){x.textContent=h16txt(me.hour).replace(/&amp;/g,"&");x.classList.toggle("warn",!!me.hour&&parseInt(me.hour)<16&&late16().length>0);}});}
   sheet();bar();document.body.style.overflow="hidden";}
 function closeCart(){keep();const bg=document.querySelector(".sheetbg");if(bg)bg.remove();view=null;document.body.style.overflow="";render();}
 function sheet(){const bg=document.querySelector(".sheetbg");if(!bg)return;const items=Object.entries(cart);
@@ -714,7 +716,7 @@ function sheet(){const bg=document.querySelector(".sheetbg");if(!bg)return;const
   bg.innerHTML=`<div class="sheet" role="dialog" aria-modal="true" aria-label="Panier"><div class="grab"></div><div class="shd"><h2>Panier</h2><button class="x" data-close aria-label="Fermer">✕</button></div>
     <h4>Retrait</h4><div class="list"><button class="row dayrow" data-chday>${IC.cal}<div class="name"><b>${(t=>t[0].toUpperCase()+t.slice(1))(dayLong(day))}</b><small>34 rue Servan, Paris 11e${avant(day)}</small></div><span class="chg">›</span></button></div>
     <h4>Produits</h4><div class="list">${items.map(([id,q])=>{const p=shop.products[id];return `<div class="row"><div class="name"><b>${esc(p.name)}</b><small>${eur(lineP(id,q))}</small></div><div class="stepper"><button data-dec="${id}" aria-label="Retirer">−</button><output>${qtyTxt(id,q)}</output><button data-inc="${id}" aria-label="Ajouter" ${canInc(id,q)?"":"disabled"}>+</button></div></div>`;}).join("")}</div>${upsell()}
-    <h4>Coordonnées</h4><div class="list"><div class="row"><input id="nm" placeholder="Nom" autocomplete="name" value="${esc(me.name||"")}"></div><div class="row"><input id="ph" type="tel" inputmode="tel" placeholder="Téléphone" autocomplete="tel" value="${esc(me.phone||"")}"></div><div class="row"><select id="hr" aria-label="Heure de passage"><option value="">Heure de passage (indicative)</option>${slots().map(h=>`<option value="${h}"${me.hour===h?" selected":""}>Passage vers ${h}</option>`).join("")}</select></div></div>${(l=>l.length?`<p class="h16">${esc(l.length>1?l.slice(0,-1).join(", ")+" et "+l.at(-1):l[0])} ${l.length>1?"sortent":"sort"} à 16 h.</p>`:"")(late16())}
+    <h4>Coordonnées</h4><div class="list"><div class="row"><input id="nm" placeholder="Nom" autocomplete="name" value="${esc(me.name||"")}"></div><div class="row"><input id="ph" type="tel" inputmode="tel" placeholder="Téléphone" autocomplete="tel" value="${esc(me.phone||"")}"></div><div class="row"><select id="hr" aria-label="Heure de passage"><option value="">Heure de passage (indicative)</option>${slots().map(h=>`<option value="${h}"${me.hour===h?" selected":""}>Passage vers ${h}</option>`).join("")}</select></div></div><p class="h16${me.hour&&parseInt(me.hour)<16&&late16().length?" warn":""}" id="h16">${h16txt(me.hour)}</p>
     ${shop.qonto?`<h4>Paiement</h4><div class="seg"><button data-pay="place" aria-pressed="${pay==="place"}">${IC.shop}Sur place</button><button data-pay="qonto" aria-pressed="${pay==="qonto"}">${IC.card}En ligne</button></div>`:""}
     <div class="err" id="err"></div>
     <button class="go" id="go" ${sending?"disabled":""}><span>${shop.qonto&&pay==="qonto"?"Payer":"Commander"}</span><span>${eur(total())}</span></button>
