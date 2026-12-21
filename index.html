@@ -782,7 +782,7 @@ function ccData(){const now=new Date(),today=iso(now),days={},products={};
   if(products.brioche)Object.assign(products.brioche,{price:products.brioche.price/2,step:.5,max:10});
   // Petit épeautre : 14 €/kg sur ≈ 900 g, soit 6,30 € le demi (Vincent, 20/12/2026)
   if(products.epeautre)products.epeautre.price=6.3;
-  if(products.focaccia)Object.assign(products.focaccia,{price:2.5,step:.2,max:.8,label:"200 g · 400 g · 800 g",tiers:{"0.2":2.5,"0.4":5,"0.8":10},perKg:12});
+  if(products.focaccia)Object.assign(products.focaccia,{price:2.5,step:.2,max:3.2,label:"200 g · 400 g · 800 g · 1,6 kg · 3,2 kg",tiers:{"0.2":2.5,"0.4":5,"0.8":10,"1.6":20,"3.2":40},perKg:12});
   if(products.canele)Object.assign(products.canele,{price:1.5,step:1,max:48,label:"6 = 8 € · 12 = 15 € · 24 = 28 € · 48 = 52 €",tiers:{"1":1.5,"6":8,"12":15,"24":28,"48":52},early:[24,48]});
   return {open:!!ccP().open,qonto:!!ccP().qonto,order:ids,products,days};}
 let ccLast=null,ccTimer=null,ccChan=null;
