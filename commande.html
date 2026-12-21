@@ -592,6 +592,8 @@ const total=()=>Object.entries(cart).reduce((s,[id,q])=>s+lineP(id,q),0);
 const JOURS=["dimanche","lundi","mardi","mercredi","jeudi","vendredi","samedi"];
 // Jours donnés par Vincent (20/12/2026), prioritaires sur le calcul
 const FAB={froment:"du mardi au samedi, dès l'ouverture",focaccia:"du mardi au samedi, dès l'ouverture",graine:"du mardi au samedi, dès l'ouverture",fss:"du mardi au samedi, dès l'ouverture",blesAnciens:"du mardi au samedi, dès l'ouverture",riz:"du mardi au vendredi, dès 16 h",seigle:"le vendredi, dès 16 h",chataigne:"le jeudi, dès 16 h",epeautre:"du mardi au vendredi, dès 16 h",mie:"du mardi au vendredi, dès 16 h",brioche:"du mercredi au samedi"};
+// Méteil : le mercredi dès 16 h, et exceptionnellement le jeu. 24/12 dès l'ouverture (Vincent, 21/12/2026)
+if(new Date()<new Date(2026,11,25))FAB.meteil="le mercredi dès 16 h, et le jeudi 24 dès l'ouverture";else FAB.meteil="le mercredi, dès 16 h";
 const fabTxt=id=>{if(FAB[id])return FAB[id];const n=Array(7).fill(0),t=Array(7).fill(0);Object.entries(shop.days||{}).forEach(([d,v])=>{const w=parse(d).getDay();t[w]++;if((v.items||{})[id])n[w]++;});
   const ws=[2,3,4,5,6,0,1].filter(w=>t[w]&&n[w]>=t[w]/2);if(!ws.length)return "";if(ws.length>=5&&ws.every((w,i)=>i===0||w===ws[i-1]+1))return "Tous les jours d'ouverture";
   const run=ws.length>=3&&ws.every((w,i)=>i===0||w===ws[i-1]+1);if(run)return "Du "+JOURS[ws[0]]+" au "+JOURS[ws[ws.length-1]];
