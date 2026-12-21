@@ -228,6 +228,7 @@ body[data-tab]{--tint:var(--acc);--tint-fill:var(--acc);--tint-soft:color-mix(in
 .days button.shut{background:var(--fill2);color:var(--muted);box-shadow:none;opacity:.55}.days button.shut[aria-pressed="true"]{background:var(--muted);color:#fff;opacity:.8}
 html{scroll-padding-top:var(--hh,12px)}details.card{scroll-margin-top:var(--hh,12px)}
 :root{padding-top:0!important}.wrap{padding-top:0}
+.head #siteLink{position:absolute;right:0;top:calc(env(safe-area-inset-top,0px) + 11px);width:16px;height:24px;display:flex;align-items:center;justify-content:center;color:var(--muted);-webkit-tap-highlight-color:transparent}
 .head #sync{position:absolute;left:3px;top:calc(env(safe-area-inset-top,0px) + 19px);margin:0;font-size:0;line-height:0;width:8px;height:8px}.head #sync::before{margin:0;vertical-align:top}
 .psub td{padding-top:0!important}.psub .lvs{margin:0}
 .tmb{display:inline-flex;align-items:center;justify-content:center;min-width:30px;height:30px;margin-left:10px;border:0;border-radius:15px;background:var(--fill);color:var(--tint);cursor:pointer;vertical-align:middle;padding:0 6px;font:inherit;font-size:14px;font-weight:700;font-variant-numeric:tabular-nums;gap:4px}
@@ -299,6 +300,7 @@ body{--cmd:#2F6FD6}@media (prefers-color-scheme:dark){:root:not([data-theme="lig
   <p class="sub" id="subtitle"></p>
   <div class="head" id="head">
   <p class="sync local" id="sync"></p>
+  <a id="siteLink" href="commande.html" target="_blank" rel="noopener" aria-label="Site internet"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8M3.6 15h16.8"/><path d="M11.5 3a17 17 0 0 0 0 18M12.5 3a17 17 0 0 1 0 18"/></svg></a>
   <div class="week" id="week" hidden>
     <button id="wPrev" aria-label="Semaine précédente">‹</button><span id="wLabel"></span><button id="wNext" aria-label="Semaine suivante">›</button>
   </div>
