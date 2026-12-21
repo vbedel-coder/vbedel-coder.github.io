@@ -322,6 +322,7 @@ footer a{text-decoration:none;display:block;padding:2px 0}
 .shd{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
 .shd h2{font-size:24px;margin:0}
 .x{width:32px;height:32px;border-radius:16px;border:0;background:var(--fill);font-size:17px;display:flex;align-items:center;justify-content:center}
+.sheet select#hr{width:100%;border:0;background:transparent;font:inherit;font-size:17px;color:var(--ink);padding:0;-webkit-appearance:none;appearance:none}
 .ups{margin:10px 0 0;background:var(--surface);border:1px dashed var(--line);border-radius:14px;padding:12px 14px}.ups b{display:block;font-size:15px}.ups small{display:block;color:var(--muted);font-size:13px;margin:2px 0 8px}
 .upb{display:flex;gap:8px;flex-wrap:wrap}.upb button{border:1px solid var(--ink);background:#fff;color:var(--ink);border-radius:4px;padding:8px 12px;font:inherit;font-size:14px;font-weight:600}.upb em{font-style:normal;color:var(--acc)}
 .sheet h4{font-size:13px;text-transform:uppercase;letter-spacing:.02em;color:var(--muted);font-weight:600;margin:18px 4px 8px}
@@ -603,6 +604,9 @@ const REM=q=>{const p=shop.products.canele;return p&&p.tiers?Math.round((1-p.tie
 let msel={},mq={};
 const APX=id=>id==="focaccia"?"≈ ":"";
 // Panier : petit plus canelés (achat d'impulsion), seulement si les canelés sont proposés ce jour-là
+// Créneaux de passage (toutes les 30 min) selon les horaires du jour ; dès 16 h en semaine si le panier contient un pain de 16 h
+const slots=()=>{if(!day)return [];const w=parse(day).getDay(),F={"2026-12-24":[10,16],"2026-12-31":[10,16]}[day]||{2:[16,19.5],3:[12,19.5],4:[12,19.5],5:[12,19.5],6:[10,13.5]}[w];if(!F)return [];
+  let [a,z]=F;if(w>=2&&w<=5&&!AVANT[day]&&Object.keys(cart).some(id=>/16 h/.test(FAB[id]||"")))a=Math.max(a,16);const out=[];for(let t=a;t<z;t+=.5)out.push(Math.floor(t)+" h "+(t%1?"30":"00"));return out;};
 const upsell=()=>{const p=shop.products.canele;if(!p||!p.tiers||!day||!openItems(day).includes("canele"))return "";const ok=tiersOk("canele")||[],q=cart.canele||0;
   const opt=q?ok.filter(n=>n>q).slice(0,1):ok.filter(n=>n===1||n===6);if(!opt.length)return "";
   const r=n=>p.tiers["1"]?Math.round((1-p.tiers[n]/(n*p.tiers["1"]))*100):0;
@@ -702,12 +706,12 @@ function sheet(){const bg=document.querySelector(".sheetbg");if(!bg)return;const
   bg.innerHTML=`<div class="sheet" role="dialog" aria-modal="true" aria-label="Panier"><div class="grab"></div><div class="shd"><h2>Panier</h2><button class="x" data-close aria-label="Fermer">✕</button></div>
     <h4>Retrait</h4><div class="list"><button class="row dayrow" data-chday>${IC.cal}<div class="name"><b>${(t=>t[0].toUpperCase()+t.slice(1))(dayLong(day))}</b><small>34 rue Servan, Paris 11e${avant(day)}</small></div><span class="chg">›</span></button></div>
     <h4>Produits</h4><div class="list">${items.map(([id,q])=>{const p=shop.products[id];return `<div class="row"><div class="name"><b>${esc(p.name)}</b><small>${eur(lineP(id,q))}</small></div><div class="stepper"><button data-dec="${id}" aria-label="Retirer">−</button><output>${qtyTxt(id,q)}</output><button data-inc="${id}" aria-label="Ajouter" ${canInc(id,q)?"":"disabled"}>+</button></div></div>`;}).join("")}</div>${upsell()}
-    <h4>Coordonnées</h4><div class="list"><div class="row"><input id="nm" placeholder="Nom" autocomplete="name" value="${esc(me.name||"")}"></div><div class="row"><input id="ph" type="tel" inputmode="tel" placeholder="Téléphone" autocomplete="tel" value="${esc(me.phone||"")}"></div></div>
+    <h4>Coordonnées</h4><div class="list"><div class="row"><input id="nm" placeholder="Nom" autocomplete="name" value="${esc(me.name||"")}"></div><div class="row"><input id="ph" type="tel" inputmode="tel" placeholder="Téléphone" autocomplete="tel" value="${esc(me.phone||"")}"></div><div class="row"><select id="hr" aria-label="Heure de passage"><option value="">Heure de passage (indicative)</option>${slots().map(h=>`<option value="${h}"${me.hour===h?" selected":""}>Passage vers ${h}</option>`).join("")}</select></div></div>
     ${shop.qonto?`<h4>Paiement</h4><div class="seg"><button data-pay="place" aria-pressed="${pay==="place"}">${IC.shop}Sur place</button><button data-pay="qonto" aria-pressed="${pay==="qonto"}">${IC.card}En ligne</button></div>`:""}
     <div class="err" id="err"></div>
     <button class="go" id="go" ${sending?"disabled":""}><span>${shop.qonto&&pay==="qonto"?"Payer":"Commander"}</span><span>${eur(total())}</span></button>
     ${shop.qonto&&pay==="qonto"?"":`<p style="text-align:center;color:var(--muted);font-size:13px;margin:10px 0 0">Paiement au retrait</p>`}</div>`;}
-function keep(){const g=i=>{const el=$(i);return el?el.value:undefined;};if(g("nm")!==undefined)me={name:g("nm"),phone:g("ph"),note:g("nt")};}
+function keep(){const g=i=>{const el=$(i);return el?el.value:undefined;};if(g("nm")!==undefined)me={name:g("nm"),phone:g("ph"),note:g("nt"),hour:g("hr")};}
 function sheetClick(e){const bg=e.currentTarget;if(e.target===bg){closeCart();return;}
   const b=e.target.closest("button");if(!b)return;
   if(b.dataset.close!==undefined){closeCart();return;}
@@ -722,7 +726,7 @@ async function send(){keep();const err=$("err");err.textContent="";
   const name=(me.name||"").trim(),phone=(me.phone||"").trim();
   if(name.length<2||phone.replace(/\D/g,"").length<9){err.textContent=MSG.contact;return;}
   sending=true;$("go").disabled=true;
-  const {data,error}=await sb.rpc("place_order",{p_pickup:day,p_name:name,p_phone:phone,p_note:(me.note||"").trim(),p_items:cart,p_pay:shop.qonto?pay:"place"});
+  const {data,error}=await sb.rpc("place_order",{p_pickup:day,p_name:name,p_phone:phone,p_note:[me.hour?"Passage vers "+me.hour:"",(me.note||"").trim()].filter(Boolean).join(" · "),p_items:cart,p_pay:shop.qonto?pay:"place"});
   sending=false;
   if(error){const k=Object.keys(MSG).find(k=>(error.message||"").includes(k));
     if(k==="tard"||k==="jour"||k==="produit"||k==="ferme"){closeCart();await load();alertTop(MSG[k]);return;}
