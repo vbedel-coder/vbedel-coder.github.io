@@ -325,7 +325,10 @@ footer a{text-decoration:none;display:block;padding:2px 0}
 .sheet select#hr{width:100%;border:0;background:transparent;font:inherit;font-size:17px;color:var(--ink);padding:0;-webkit-appearance:none;appearance:none}
 .h16{margin:6px 4px 0;font-size:13px;color:var(--muted)}.h16:empty{display:none}.h16.warn{color:#a0281e;font-weight:600}
 .ups{margin:14px 0 0;border-top:1px solid var(--line);padding:16px 0 4px}.ups h5{margin:0;font-size:12px;letter-spacing:.14em;text-transform:uppercase;font-weight:600}.ups p{margin:4px 0 12px;color:var(--muted);font-size:13px}
-.upb{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.upc{display:flex;flex-direction:column;align-items:center;text-align:center;gap:2px}.upi{position:relative;width:100%;aspect-ratio:1;background:#f3efe6;border-radius:6px;display:grid;place-items:center;color:var(--ink);margin-bottom:6px}.upi img{width:40%;height:auto}.upi i{position:absolute;top:6px;left:6px;font-style:normal;font-size:11px;font-weight:600;background:var(--ink);color:#fff;padding:2px 5px;border-radius:3px}.upc b{font-size:14px;text-transform:none}.upc span{font-size:13px;color:var(--muted)}.upc button{margin-top:6px;width:100%;border:1px solid var(--ink);background:#fff;color:var(--ink);border-radius:4px;padding:7px 4px;font:inherit;font-size:13px;font-weight:600}.upc button:active{background:var(--ink);color:#fff}
+.upb{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 16px;margin:0 -16px;padding:0 16px 6px;scrollbar-width:none}.upb::-webkit-scrollbar{display:none}
+.upc{flex:0 0 46%;scroll-snap-align:start;display:flex;flex-direction:column;gap:6px;background:#fff;border:1px solid var(--line);border-radius:6px;padding:10px}.upi{height:74px;display:grid;place-items:center;color:var(--ink)}.upi img{height:64px;width:auto}.upi svg{height:52px;width:auto}
+.upc b{font-size:14px;text-transform:none;line-height:1.2;min-height:2.4em;flex-grow:1}.upch{display:flex;gap:4px}.upch button{flex:1;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:4px;padding:5px 2px;font:inherit;font-size:12px}.upch button[aria-pressed=true]{border:2px solid var(--ink);font-weight:600}
+.upa{border:0;background:var(--ink);color:#fff;border-radius:4px;padding:8px 4px;font:inherit;font-size:13px;font-weight:600}.upc small{font-size:12px;color:var(--muted)}
 .sheet h4{font-size:13px;text-transform:uppercase;letter-spacing:.02em;color:var(--muted);font-weight:600;margin:18px 4px 8px}
 .list{background:var(--surface);border-radius:14px;overflow:hidden}
 .row{display:flex;align-items:center;gap:12px;padding:11px 16px;border-top:1px solid var(--line);min-height:50px}
@@ -617,10 +620,17 @@ const h16txt=h=>{const l=late16();if(!l.length)return "";const n=l.length>1?l.sl
 const slots=()=>{if(!day)return [];const w=parse(day).getDay(),F={"2026-12-24":[10,16],"2026-12-31":[10,16]}[day]||{2:[16,19.5],3:[12,19.5],4:[12,19.5],5:[12,19.5],6:[10,13.5]}[w];if(!F)return [];
   let [a,z]=F;const out=[];for(let t=a;t<z;t+=.5)out.push(Math.floor(t)+" h "+(t%1?"30":"00"));return out;};
 const CANICO=`<img src="img/canele.png" alt="" width="60" height="72">`;
-const upsell=()=>{const p=shop.products.canele;if(!p||!p.tiers||!day||!openItems(day).includes("canele"))return "";const ok=tiersOk("canele")||[],q=cart.canele||0;
-  const opt=(q?ok.filter(n=>n>q):ok).slice(0,3);if(!opt.length)return "";
-  const r=n=>p.tiers["1"]?Math.round((1-p.tiers[n]/(n*p.tiers["1"]))*100):0;
-  return `<div class="ups"><div class="upb">${opt.map(n=>`<div class="upc"><div class="upi">${CANICO}${r(n)>0?`<i>−${r(n)} %</i>`:""}</div><b>${n} canelé${n>1?"s":""}</b><span>${eur(+p.tiers[n])}</span><button data-up="${n}">${q?"Passer à "+n:"Ajouter"}</button></div>`).join("")}</div></div>`;};
+// Panier : galerie de suggestions (canelés, brioche, pain de mie, froment) qu'on fait glisser, seulement si proposés ce jour-là
+const UPS=["canele","brioche","mie","froment"];let usel={};
+const upsell=()=>{if(!day)return "";const ids=UPS.filter(id=>shop.products[id]&&openItems(day).includes(id));if(!ids.length)return "";
+  const card=id=>{const p=shop.products[id],q=cart[id]||0;let ico="",ch="",pr=0,add="";
+    if(p.tiers){const ok=(tiersOk(id)||[]).filter(n=>n>q).slice(0,3);if(!ok.length)return "";let n=usel[id];if(!ok.includes(n))n=usel[id]=ok.includes(6)?6:ok[0];
+      ico=CANICO;ch=ok.map(k=>`<button data-us="${id}:${k}" aria-pressed="${k===n}">${k}</button>`).join("");pr=+p.tiers[n];add=`${id}:${n}`;}
+    else if(isM(id)){const k=usel[id]||"e",u=k==="e"?1:.5;if(q+u>p.max+1e-9)return "";ico=id==="brioche"?(k==="e"?MICO.pBrE:MICO.pBrH):(k==="e"?MICO.pEnt:MICO.pDemi);
+      ch=`<button data-us="${id}:e" aria-pressed="${k==="e"}">${id==="brioche"?"Entière":"Entier"}</button><button data-us="${id}:d" aria-pressed="${k==="d"}">${id==="brioche"?"Demie":"Demi"}</button>`;pr=u/p.step*p.price;add=`${id}:${u}`;}
+    else{if(q+p.step>p.max+1e-9)return "";ico=ART[ARTOF[id]]||MICO.pEnt;pr=p.price;add=`${id}:${p.step}`;}
+    return `<div class="upc"><div class="upi">${ico}</div><b>${esc(p.name.replace(/\s*\(.*\)/,""))}</b>${ch?`<div class="upch">${ch}</div>`:""}<button class="upa" data-up="${add}">Ajouter · ${APX(id)}${eur(pr)}</button>${q?`<small>Au panier : ${qtyTxt(id,q)}</small>`:""}</div>`;};
+  const h=ids.map(card).join("");return h?`<div class="ups"><div class="upb">${h}</div></div>`:"";};
 const lotLb=(p,n)=>p.perKg?(n<1?Math.round(n*1000)+" g":String(n).replace(".",",")+" kg"):n+" pièce"+(n>1?"s":"");
 const lotsHtml=(id,q)=>{const p=shop.products[id],ok=tiersOk(id)||[],ks=Object.keys(p.tiers).map(Number).sort((a,b)=>a-b);let sel=msel[id];if(!ok.includes(sel))sel=msel[id]=ok.includes(q)?q:ok[0];
   return `<div class="lots">${ks.map(n=>{const on=sel===n,dis=!ok.includes(n),r=p.tiers["1"]?Math.round((1-p.tiers[n]/(n*p.tiers["1"]))*100):0,lb=lotLb(p,n);
@@ -727,7 +737,8 @@ function sheetClick(e){const bg=e.currentTarget;if(e.target===bg){closeCart();re
   if(b.dataset.close!==undefined){closeCart();return;}
   if(b.dataset.pay){keep();pay=b.dataset.pay;sheet();return;}
   if(b.dataset.chday!==undefined){keep();cal(day.slice(0,7));return;}
-  if(b.dataset.up){keep();cart.canele=+b.dataset.up;sheet();bar();render();return;}
+  if(b.dataset.us){keep();const [id,v]=b.dataset.us.split(":");usel[id]=isNaN(+v)?v:+v;sheet();return;}
+  if(b.dataset.up){keep();const [id,v]=b.dataset.up.split(":"),p=shop.products[id];if(p.tiers)cart[id]=+v;else cart[id]=Math.round(((cart[id]||0)+ +v)*1000)/1000;sheet();bar();render();return;}
   const id=b.dataset.inc||b.dataset.dec;if(id){keep();step(id,b.dataset.inc?1:-1);sheet();bar();return;}
   if(b.id==="go")send();
   if(b.id==="again")closeCart();}
