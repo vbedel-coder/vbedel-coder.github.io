@@ -545,13 +545,13 @@ if(new Date()>=new Date(2027,0,2)){for(const i of ["fetes"])$(i)&&$(i).remove();
 // Produits retirés de la vitrine
 // Poids affichés donnés par Vincent (20/12/2026)
 const POIDS={mie:"≈ 500 g",riz:"≈ 900 g",epeautre:"≈ 900 g"};
-const HIDE=["meteil","khorasan","rugbrod","brioPep"];
+const HIDE=["khorasan","rugbrod","brioPep"];
 // Prix affiché au kilo (pièce pour les canelés) ; le panier garde le prix réel de chaque pain
 const kg=v=>(Math.round(v*2)/2).toLocaleString("fr-FR",{maximumFractionDigits:2})+" €/kg";
 const prix=p=>{if(p.tiers&&p.perKg)return kg(p.perKg);if(p.tiers)return eur(+p.tiers["1"]||p.price).replace(/ €$/," € pièce");const l=String(p.label||""),pc=l.match(/(\d+)\s*pi[eè]ces?/i);if(pc)return (Math.round(p.price/+pc[1]*100)/100).toLocaleString("fr-FR",{minimumFractionDigits:2})+" € pièce";
   const g=l.match(/([\d,]+)\s*(kg|g)\b/);if(!g)return eur(p.price);const w=parseFloat(g[1].replace(",","."))*(g[2]==="kg"?1:.001);return w>0?kg(p.price/(p.step<1?p.step:1)/w):eur(p.price);};
 // Ordre des pains voulu par Vincent, puis le reste dans l'ordre de l'appli
-const ORDRE=["froment","graine","fss","blesAnciens","focaccia","epeautre","riz","seigle","chataigne","brioche","mie","canele"];
+const ORDRE=["froment","graine","fss","blesAnciens","focaccia","epeautre","riz","seigle","chataigne","meteil","brioche","mie","canele"];
 const rang=id=>{const i=ORDRE.indexOf(id);return i<0?100+(shop.order||[]).indexOf(id):i;};
 // Heure limite de retrait pour certains jours (affichée au panier et à la confirmation)
 const AVANT={"2026-12-24":"16 h","2026-12-31":"16 h"};
@@ -567,10 +567,11 @@ epeautre:"farine de petit épeautre bio (100 %), eau, levain naturel, sel",
 riz:"farines bio (riz 67 %, sarrasin 33 %), eau, levain naturel, psyllium, sel",
 seigle:"farines bio (seigle 91 %, blé T80 9 %), eau, levain naturel, sel",
 chataigne:"farines bio (seigle 41 %, blé T80 37 %, châtaigne 22 %), eau, levain naturel, sel",
+meteil:"farines bio (blé T80 63 %, seigle 37 %), eau, levain naturel, noix, sel",
 mie:"farines bio (blé T65 90 %, blé T80 10 %), eau, lait demi-écrémé, levain naturel, sucre de canne blond, beurre, sel, levure",
 brioche:"farines bio (blé T65 90 %, blé T80 10 %), œufs, beurre, sucre, levain naturel, levure, sel",
 canele:"lait, farine de blé T80 bio, sucre, œufs, beurre, rhum, vanille"};
-const DESC={froment:"Froment T80 au levain",graine:"Avoine, courge, lin, sarrasin, tournesol",blesAnciens:"Farine de blés anciens",fss:"Froment, seigle et sarrasin",seigle:"Seigle",mie:"Moelleux, au levain",khorasan:"Farine de khorasan",epeautre:"100 % petit épeautre",meteil:"Froment, seigle, noix · le mercredi",chataigne:"Seigle et châtaigne",riz:"Sans gluten",rugbrod:"Seigle et grains, à la danoise",focaccia:"Huile d'olive et olives",brioche:"Pur beurre",brioPep:"Brioche aux pépites",canele:"Rhum et vanille · lots de 24 et 48 à commander la veille"};
+const DESC={froment:"Froment T80 au levain",graine:"Avoine, courge, lin, sarrasin, tournesol",blesAnciens:"Farine de blés anciens",fss:"Froment, seigle et sarrasin",seigle:"Seigle",mie:"Moelleux, au levain",khorasan:"Farine de khorasan",epeautre:"100 % petit épeautre",meteil:"Froment, seigle, noix",chataigne:"Seigle et châtaigne",riz:"Sans gluten",rugbrod:"Seigle et grains, à la danoise",focaccia:"Huile d'olive et olives",brioche:"Pur beurre",brioPep:"Brioche aux pépites",canele:"Rhum et vanille · lots de 24 et 48 à commander la veille"};
 const ph=(id)=>PHOTOS.includes(id)?`<img src="img/${id}.jpg" alt="" loading="lazy">`:ART[ARTOF[id]||catOf(id)]||ART.pain;
 
 let payFail=false,shop=null,day=null,cart={},pay="place",me=store.get("vivant-client")||{},sending=false,view=null;
