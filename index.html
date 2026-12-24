@@ -1079,7 +1079,7 @@ function renderSales(){
     // Pastilles de reco retirées (21/11/2026, Vincent : un seul chiffre, la prévision ≈ sous le CA prévu)
     const adjTag=false&&rc&&Math.abs(rc.q-v)>.001?`<button class="reco${rc.q<v?" dn":""}" data-reco="${id}" data-q="${rc.q}" aria-label="Appliquer la recommandation">${rc.q>v?"↑":"↓"} ${num(rc.q)}${rc.why?`<i>${rc.why}</i>`:""}</button>`:"";
     const dOrd=orders.filter(o=>o.date===dateOf(sday)&&((o.items||{})[id]||0)>0),oq=dOrd.reduce((s,o)=>s+o.items[id],0),oqd=dOrd.filter(o=>o.done).reduce((s,o)=>s+o.items[id],0);
-    const cmdTag=oq?`<button class="ocmd${oqd>=oq?" ok":""}" data-ocmd="1" aria-label="Voir les commandes">${oqd>=oq?IC.check:CAL}+${num(oq)}${id==="focaccia"?" kg":""}${oqd&&oqd<oq?`<i>${num(oqd)} retiré${oqd>1?"s":""}</i>`:""}</button>`:"";
+    const oqr=oq-oqd,cmdTag=oq?`<button class="ocmd${oqr<=0?" ok":""}" data-ocmd="1" aria-label="Voir les commandes">${oqr<=0?IC.check:CAL+"+"+num(oqr)+(id==="focaccia"?" kg":"")}</button>`:"";
     row.innerHTML=`<div class="name"><b>${R[id].name}</b>${adjTag}${cmdTag}<small>${SALE_UNIT[id]?"en kg"+`<span class="plq">${plq(v)}</span> · `:BATCH[id]?"en pièces · ":""}${when}<span class="rca">${caTxt(v)}</span></small></div>`;
     if(id==="canele"){row.classList.add("canl");const sg=document.createElement("div");sg.className="seg";
       sg.innerHTML=[0,6,12,18,24,30,36,42,48].map(n=>`<button class="${n===v?"on":""}" data-cn="${n}">${n}</button>`).join("");
