@@ -38,4 +38,6 @@ window.vivantPush=async()=>{try{if(!("serviceWorker" in navigator)||!("PushManag
   if(!s){const {data}=await sb.from("config").select("v").eq("k","vapid_public").maybeSingle();if(!data)return;
     s=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64(data.v)});}
   const u=await user();await sb.from("push_subs").upsert({endpoint:s.endpoint,user_id:u.id,sub:s.toJSON()});}catch(e){}};
+// Notifications de commandes : si pas encore autorisées, demande au premier toucher dans l'appli (exigence d'Apple) (24/12/2026)
+if(window.Notification&&"PushManager" in window){if(Notification.permission==="default"){const f=()=>{document.removeEventListener("pointerup",f,true);window.vivantPush();};document.addEventListener("pointerup",f,true);}}
 })();
