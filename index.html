@@ -768,7 +768,9 @@ const ccStep=id=>CC_HALF.includes(id)?.5:SALE_STEP[id]||1, ccMax=id=>id==="focac
 const ccLabel=id=>id==="focaccia"?`½ plaque · ≈ ${num(FOC)} kg`:id==="canele"?"6 pièces":Wv(id)>=.995?`≈ ${num(Wv(id))} kg`:`≈ ${Math.round(Wv(id)*100)*10} g`;
 const ccPrice=id=>Math.round(((id==="focaccia"||id==="canele")?(salePrice(id)||0)*ccStep(id):unitTTC(id)*(CC_HALF.includes(id)?.5:1))*100)/100;
 // Commande possible jusqu'au jour du retrait à midi (pas d'heure limite liée à la production : la commande ne change pas la production)
-const ccUntil=date=>{const x=parse(date);x.setHours(12,0,0,0);return x;};
+// Commande en ligne jusqu'à l'ouverture de la boutique le jour du retrait (Vincent, 24/12/2026) : mar 16 h, mer-ven 12 h, sam 10 h, 24 et 31/12 10 h
+const CC_OUV={"2026-12-24":10,"2026-12-31":10};
+const ccUntil=date=>{const x=parse(date),h=CC_OUV[date]??({2:16,3:12,4:12,5:12,6:10}[x.getDay()]??12);x.setHours(h,0,0,0);return x;};
 // Produits commandables en ligne un jour où ils ne sont pas planifiés (la commande ne change pas la production)
 // Méteil aux noix fait le mer. 23/12 pour le jeu. 24 : vendu aussi le 23 dès 16 h (Vincent, 21/12/2026)
 const CC_PLUS={"2026-12-23":["meteil"]};

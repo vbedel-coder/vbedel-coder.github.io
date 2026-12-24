@@ -170,3 +170,7 @@ grant execute on function public.ca_compta(text) to anon, authenticated;
 
 -- Fonction de passage unique de l'historique de caisse (24/11/2026), utilisée puis retirée
 drop function if exists public.vivant_merge_ca(text,jsonb);
+
+-- Heure limite de commande = ouverture de la boutique le jour du retrait (Vincent, 24/12/2026) : mar 16 h, mer-ven 12 h, sam 10 h, 24 et 31/12 10 h.
+-- Recalcule les échéances déjà publiées par l'appli (idempotent ; l'appli publie la même règle depuis ccUntil).
+update public.shop set data=jsonb_set(data,'{days}',(select coalesce(jsonb_object_agg(t.d,jsonb_set(t.v,'{items}',(select coalesce(jsonb_object_agg(k,to_jsonb(to_char(((t.d::date)::timestamp+make_interval(hours=>case when t.d in ('2026-12-24','2026-12-31') then 10 when extract(isodow from t.d::date)=2 then 16 when extract(isodow from t.d::date)=6 then 10 else 12 end)) at time zone 'Europe/Paris' at time zone 'UTC','YYYY-MM-DD"T"HH24:MI:SS".000Z"'))),'{}'::jsonb) from jsonb_object_keys(t.v->'items') k))),'{}'::jsonb) from jsonb_each(data->'days') t(d,v))) where id=1 and jsonb_typeof(data->'days')='object';
