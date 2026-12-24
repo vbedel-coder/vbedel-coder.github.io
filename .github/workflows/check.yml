@@ -16,6 +16,8 @@ jobs:
           q "select count(*) as appareils, max(created_at) as dernier from public.push_subs"
           q "select id, jsonb_array_length(coalesce(data->'timers','[]'::jsonb)) as minuteurs, updated_at from public.state"
           q "select k, n, at from public.push_sent order by at desc limit 10"
+          q "select split_part(endpoint,'/',3) as service, created_at from public.push_subs order by created_at desc"
+          q "select pickup, notified, created_at from public.web_orders order by created_at desc limit 5"
           q "select status, return_message, start_time from cron.job_run_details order by start_time desc limit 3"
           q "select status_code, left(content,200) as content, created from net._http_response order by created desc limit 3"
           echo "== appel direct"; curl -sS -X POST "https://$REF.supabase.co/functions/v1/timers" -H "Content-Type: application/json" -d '{}'; echo

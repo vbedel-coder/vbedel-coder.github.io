@@ -64,6 +64,13 @@ Deno.serve(async () => {
       await send(row.id, { title: t.n, body: n ? "Minuteur terminé depuis " + n + " min" : "Minuteur terminé", tag: "tm-" + t.k }, 300);
     }
   }
+  // Nouvel appareil abonné : une notification de bienvenue, une seule fois, pour vérifier que tout marche
+  const { data: fresh } = await sb.from("push_subs").select("endpoint, user_id, sub, created_at").gt("created_at", new Date(now - 10 * 60000).toISOString());
+  for (const s of fresh ?? []) {
+    const { data: ins } = await sb.from("push_sent").upsert({ user_id: s.user_id, k: "bienvenue", end_ms: Date.parse(s.created_at), n: 0 }, { onConflict: "user_id,k,end_ms,n", ignoreDuplicates: true }).select();
+    if (!ins?.length) continue;
+    try { await webpush.sendNotification(s.sub, JSON.stringify({ title: "Notifications activées", body: "Vous serez prévenu à chaque nouvelle commande en ligne.", tag: "bienvenue" }), { TTL: 3600, urgency: "high" }); sent++; } catch (_) { /* appareil refusé : rien */ }
+  }
   // Commandes en ligne (click and collect) : une notification par nouvelle commande, qui ouvre les commandes du jour de retrait
   const { data: news } = await sb.from("web_orders").select("id, name, pickup, total, pay, paid, items, note").eq("notified", false);
   if (news?.length) {
