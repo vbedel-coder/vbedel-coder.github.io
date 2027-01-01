@@ -49,6 +49,21 @@ jobs:
             supabase secrets set --project-ref $REF VAPID_PUBLIC="$PUB" VAPID_PRIVATE="$PRIV"
             q "insert into public.config(k,v) values('vapid_public','$PUB') on conflict(k) do update set v=excluded.v" > /dev/null
           fi
+      - name: E-mails de confirmation de commande (Resend, domaine boulangerievivant.fr)
+        env:
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+        run: |
+          [ -n "$RESEND_API_KEY" ] || { echo "Pas de secret RESEND_API_KEY : aucun e-mail envoyé"; exit 0; }
+          supabase secrets set --project-ref $REF RESEND_API_KEY="$RESEND_API_KEY"
+          R() { curl -sS -H "Authorization: Bearer $RESEND_API_KEY" -H "Content-Type: application/json" "$@"; }
+          ID=$(R https://api.resend.com/domains | jq -r '[.data[]?|select(.name=="boulangerievivant.fr")][0].id // empty')
+          [ -n "$ID" ] || ID=$(R -X POST https://api.resend.com/domains -d '{"name":"boulangerievivant.fr","region":"eu-west-1"}' | jq -r '.id // empty')
+          [ -n "$ID" ] || { echo "::warning::Domaine non créé chez Resend (clé en accès complet ?)"; exit 0; }
+          R -X POST https://api.resend.com/domains/$ID/verify > /dev/null || true
+          D=$(R https://api.resend.com/domains/$ID)
+          echo "Statut du domaine : $(echo "$D" | jq -r .status)"
+          echo "Enregistrements DNS à ajouter chez Hostinger (type · nom · valeur · priorité · statut) :"
+          echo "$D" | jq -r '.records[]? | "\(.type) · \(.name) · \(.value) · \(.priority // "") · \(.status)"'
       - name: Sonnerie des minuteurs
         run: supabase functions deploy timers --project-ref $REF --no-verify-jwt --use-api --yes
       - name: Paiement en ligne (liens de paiement Qonto)

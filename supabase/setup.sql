@@ -57,11 +57,14 @@ do $$ begin alter publication supabase_realtime add table public.web_orders; exc
 -- Paiement en ligne : lien de paiement Qonto de la commande (créé par la fonction pay), vérifié chaque minute
 alter table public.web_orders add column if not exists link_id text;
 alter table public.web_orders add column if not exists link_url text;
+-- E-mail du client : confirmation de commande envoyée par la fonction timers (mailed = déjà traité)
+alter table public.web_orders add column if not exists email text not null default '';
+alter table public.web_orders add column if not exists mailed boolean not null default false;
 select cron.unschedule(jobid) from cron.job where jobname='vivant-pay';
 select cron.schedule('vivant-pay','* * * * *',$job$ select net.http_post(url:='https://__REF__.supabase.co/functions/v1/pay',body:='{"sync":true}'::jsonb,headers:='{"Content-Type":"application/json"}'::jsonb) $job$);
 
 -- Prise de commande : tout est vérifié ici avec la carte (ouverture, heure limite, produits du jour, prix), le total est recalculé
-create or replace function public.place_order(p_pickup date, p_name text, p_phone text, p_note text, p_items jsonb, p_pay text default 'place')
+create or replace function public.place_order(p_pickup date, p_name text, p_phone text, p_note text, p_items jsonb, p_pay text, p_email text)
 returns jsonb language plpgsql security definer set search_path=public as $$
 declare s jsonb; d jsonb; k text; tk text; q numeric; pr jsonb; tot numeric:=0; clean jsonb:='{}'; n int:=0; oid uuid;
 begin
@@ -72,6 +75,8 @@ begin
   if p_pay not in ('place','qonto') or (p_pay='qonto' and not coalesce((s->>'qonto')::boolean,false)) then raise exception 'paiement'; end if;
   p_name:=left(btrim(coalesce(p_name,'')),60); p_phone:=left(btrim(coalesce(p_phone,'')),20); p_note:=left(btrim(coalesce(p_note,'')),200);
   if length(p_name)<2 or length(regexp_replace(p_phone,'[^0-9]','','g'))<9 then raise exception 'contact'; end if;
+  p_email:=lower(left(btrim(coalesce(p_email,'')),120));
+  if p_email<>'' and p_email !~ '^[^@\s]+@[^@\s]+\.[a-z]{2,}$' then raise exception 'email'; end if;
   for k,q in select key,(value#>>'{}')::numeric from jsonb_each(coalesce(p_items,'{}')) loop
     if q is null or q<=0 then continue; end if;
     pr:=s->'products'->k;
@@ -92,9 +97,13 @@ begin
   if n=0 then raise exception 'vide'; end if;
   -- Pas plus de 3 commandes par téléphone et par jour de retrait
   if (select count(*) from web_orders where pickup=p_pickup and regexp_replace(phone,'[^0-9]','','g')=regexp_replace(p_phone,'[^0-9]','','g'))>=3 then raise exception 'limite'; end if;
-  insert into web_orders(pickup,name,phone,note,items,total,pay) values(p_pickup,p_name,p_phone,p_note,clean,round(tot,2),p_pay) returning id into oid;
+  insert into web_orders(pickup,name,phone,note,items,total,pay,email) values(p_pickup,p_name,p_phone,p_note,clean,round(tot,2),p_pay,p_email) returning id into oid;
   return jsonb_build_object('id',oid,'total',round(tot,2));
 end $$;
+revoke all on function public.place_order(date,text,text,text,jsonb,text,text) from public;
+-- Ancienne signature (pages encore en cache, sans e-mail) : même prise de commande
+create or replace function public.place_order(p_pickup date, p_name text, p_phone text, p_note text, p_items jsonb, p_pay text default 'place')
+returns jsonb language sql security definer set search_path=public as $$ select public.place_order(p_pickup,p_name,p_phone,p_note,p_items,p_pay,''::text) $$;
 revoke all on function public.place_order(date,text,text,text,jsonb,text) from public;
 -- Grilles du site publiées d'avance (20/12/2026), sans attendre l'ouverture de l'appli ; l'appli republie les mêmes valeurs ensuite.
 update public.shop set data=jsonb_set(data,'{products,canele}',(data->'products'->'canele')||'{"price":1.5,"step":1,"max":48,"label":"6 = 8 € · 12 = 15 € · 24 = 28 € · 48 = 52 €","tiers":{"1":1.5,"6":8,"12":15,"24":28,"48":52},"early":[24,48]}'::jsonb)
@@ -109,6 +118,7 @@ update public.shop set data=jsonb_set(data,'{products,brioche}',(data->'products
   where id=1 and (data->'products'->'brioche'->>'step')::numeric=1;
 
 grant execute on function public.place_order(date,text,text,text,jsonb,text) to anon, authenticated;
+grant execute on function public.place_order(date,text,text,text,jsonb,text,text) to anon, authenticated;
 
 -- ---- Relevé des livraisons pro pour la facture mensuelle (tâche automatique Claude) ----
 -- Lecture seule, protégée par un jeton dont seule l'empreinte SHA-256 est ici ; le jeton est gardé dans la tâche automatique.
